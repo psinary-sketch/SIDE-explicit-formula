@@ -151,12 +151,11 @@ theorem zeros_near_simple_zero_on_line {G : ℝ × ℂ → ℂ}
   have hcont : Continuous (fun v : ℝ × ℂ => (v.1, reflectLine v.2)) := by
     unfold reflectLine
     exact continuous_fst.prodMk (continuous_const.sub (Complex.continuous_conj.comp continuous_snd))
-  have hfix : (fun v : ℝ × ℂ => (v.1, reflectLine v.2)) (lam0, linePt t) = (lam0, linePt t) := by
-    simp [(reflectLine_eq_self_iff (linePt t)).mpr (linePt_re t)]
+  have hfix : reflectLine (linePt t) = linePt t := (reflectLine_eq_self_iff (linePt t)).mpr (linePt_re t)
   have hmirror : Tendsto (fun v : ℝ × ℂ => (v.1, reflectLine v.2))
       (𝓝 (lam0, linePt t)) (𝓝 (lam0, linePt t)) := by
     have h3 := hcont.tendsto (lam0, linePt t)
-    rwa [hfix] at h3
+    simpa [hfix] using h3
   filter_upwards [hiff, hmirror.eventually hiff] with v hv hv' h0
   have h1 : hG.implicitFunction one_ne_zero hinv v.1 = v.2 := hv.mp (by rw [h0, hzero])
   have h2 : hG.implicitFunction one_ne_zero hinv v.1 = reflectLine v.2 :=

@@ -108,7 +108,7 @@ theorem hasDerivAt_along_im {f' s : ℂ} (hf : HasDerivAt f f' s) :
     simpa using (h1.mul_const I).const_add s
   have hf0 : HasDerivAt f f' (s + ((0 : ℝ) : ℂ) * I) := by simpa using hf
   have h2 := HasDerivAt.scomp (0 : ℝ) hf0 hline
-  simpa [Function.comp, smul_eq_mul] using h2
+  simpa [Function.comp_def, smul_eq_mul] using! h2
 
 /-- **THEOREM (2), equal moduli.** The two partial derivatives have the same modulus. -/
 theorem norm_along_im_eq (f' : ℂ) : ‖I * f'‖ = ‖f'‖ := by
@@ -133,9 +133,9 @@ theorem gradRe_spec {f' s : ℂ} (hf : HasDerivAt f f' s) :
     HasDerivAt (fun y : ℝ => (f (s + (y : ℂ) * I)).re) (gradRe f').2 0 := by
   refine ⟨?_, ?_⟩
   · have h1 := Complex.reCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hasDerivAt_along_re hf)
-    simpa [gradRe, Function.comp] using h1
+    simpa [gradRe, Function.comp_def] using! h1
   · have h2 := Complex.reCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hasDerivAt_along_im hf)
-    simpa [gradRe, Function.comp, Complex.mul_re] using h2
+    simpa [gradRe, Function.comp_def, Complex.mul_re] using! h2
 
 /-- `gradIm` is the gradient of `Im f`. -/
 theorem gradIm_spec {f' s : ℂ} (hf : HasDerivAt f f' s) :
@@ -143,9 +143,9 @@ theorem gradIm_spec {f' s : ℂ} (hf : HasDerivAt f f' s) :
     HasDerivAt (fun y : ℝ => (f (s + (y : ℂ) * I)).im) (gradIm f').2 0 := by
   refine ⟨?_, ?_⟩
   · have h1 := Complex.imCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hasDerivAt_along_re hf)
-    simpa [gradIm, Function.comp] using h1
+    simpa [gradIm, Function.comp_def] using! h1
   · have h2 := Complex.imCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hasDerivAt_along_im hf)
-    simpa [gradIm, Function.comp, Complex.mul_im] using h2
+    simpa [gradIm, Function.comp_def, Complex.mul_im] using! h2
 
 /-- **THEOREM (3), orthogonality.** The gradients of `Re f` and `Im f` are orthogonal. -/
 theorem grad_orthogonal (f' : ℂ) :
@@ -236,7 +236,7 @@ theorem xiQ_eq_mul {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) : xiQ s = s * (1 - s)
   have hs' : (1 - s) * (1 - s)⁻¹ = 1 := mul_inv_cancel₀ h1'
   unfold xiQ
   rw [Schema.ZQ.EF.lamQ_eq]
-  linear_combination (-(1 - s)) * hs - s * hs'
+  linear_combination (1 - s) * hs + s * hs'
 
 /-- Off the two poles, the zeros of `xiQ` are the zeros of the completed function. -/
 theorem xiQ_eq_zero_iff {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) : xiQ s = 0 ↔ Schema.ZQ.EF.lamQ s = 0 := by
@@ -365,7 +365,7 @@ theorem LineSymmetric.hasDerivAt_lineVal (h : LineSymmetric f) (hd : Differentia
   have h2 : HasDerivAt (fun u : ℝ => f (linePt t + ((u - t : ℝ) : ℂ) * I))
       (I * deriv f (linePt t)) t := by
     have h3 := HasDerivAt.scomp t (by simpa using h1) hsub
-    simpa [Function.comp] using h3
+    simpa [Function.comp_def] using! h3
   have e : (fun u : ℝ => f (linePt t + ((u - t : ℝ) : ℂ) * I)) = fun u => f (linePt u) := by
     funext u
     congr 1
@@ -374,7 +374,8 @@ theorem LineSymmetric.hasDerivAt_lineVal (h : LineSymmetric f) (hd : Differentia
     ring
   rw [e] at h2
   have h4 := Complex.reCLM.hasFDerivAt.comp_hasDerivAt t h2
-  simpa [lineVal, Function.comp, Complex.mul_re] using h4
+  show HasDerivAt (fun u : ℝ => (f (linePt u)).re) _ t
+  simpa [Function.comp_def, Complex.mul_re] using! h4
 
 /-- On the line, `lineVal f` vanishes exactly where `f` does. -/
 theorem LineSymmetric.lineVal_eq_zero_iff (h : LineSymmetric f) (t : ℝ) :
@@ -438,23 +439,25 @@ theorem LineSymmetric.routeD_of_simple (h : LineSymmetric f) (hd : Differentiabl
   refine ⟨min r δ / 2, by linarith, by linarith [min_le_right r δ], ?_⟩
   have hεpos : 0 < min r δ / 2 := by linarith
   have hεr : min r δ / 2 < r := by linarith [min_le_left r δ]
-  have hp := hball (y := min r δ / 2) (by simpa [Real.dist_eq, abs_of_pos hεpos] using hεr)
+  have hp := hball (y := min r δ / 2)
+    (by rw [Real.dist_eq, sub_zero, abs_of_pos hεpos]; exact hεr)
   have hm := hball (y := -(min r δ / 2))
-    (by simpa [Real.dist_eq, abs_neg, abs_of_pos hεpos] using hεr)
+    (by rw [Real.dist_eq, sub_zero, abs_neg, abs_of_pos hεpos]; exact hεr)
   simp only [hF0, sub_zero, smul_eq_mul, Real.norm_eq_abs, abs_neg, abs_of_pos hεpos] at hp hm
   rw [abs_le] at hp hm
   rw [show t₀ - min r δ / 2 = t₀ + -(min r δ / 2) by ring]
-  rcases lt_or_gt_of_ne hc0 with hneg | hpos
+  have hc : (deriv f (linePt t₀)).im ≠ 0 := fun h0 => hc0 (by rw [h0, neg_zero])
+  rcases lt_or_gt_of_ne hc with hneg | hpos
   · rw [abs_of_neg hneg] at hp hm
     have hprod := mul_neg_of_pos_of_neg hεpos hneg
-    have h1 : lineVal f (t₀ + min r δ / 2) < 0 := by nlinarith [hp.1, hp.2, hprod]
-    have h2 : 0 < lineVal f (t₀ + -(min r δ / 2)) := by nlinarith [hm.1, hm.2, hprod]
-    exact mul_neg_of_pos_of_neg h2 h1
-  · rw [abs_of_pos hpos] at hp hm
-    have hprod := mul_pos hεpos hpos
     have h1 : 0 < lineVal f (t₀ + min r δ / 2) := by nlinarith [hp.1, hp.2, hprod]
     have h2 : lineVal f (t₀ + -(min r δ / 2)) < 0 := by nlinarith [hm.1, hm.2, hprod]
     exact mul_neg_of_neg_of_pos h2 h1
+  · rw [abs_of_pos hpos] at hp hm
+    have hprod := mul_pos hεpos hpos
+    have h1 : lineVal f (t₀ + min r δ / 2) < 0 := by nlinarith [hp.1, hp.2, hprod]
+    have h2 : 0 < lineVal f (t₀ + -(min r δ / 2)) := by nlinarith [hm.1, hm.2, hprod]
+    exact mul_neg_of_pos_of_neg h2 h1
 
 /-- Route E at ξ. -/
 theorem riemannXi_routeE :

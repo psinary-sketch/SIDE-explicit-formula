@@ -25,6 +25,7 @@ import SIDEExplicitFormula.Schema.ZQ.OffZero.SP4
 namespace SIDEExplicitFormula.CeilingWitness
 
 open Schema.Wide Schema.ZQ Schema.ZQ.OffZero
+open Schema (WideConfig)
 
 /-- Every member of a configuration lies on the line. -/
 def AllOnLine (Z : WideConfig) : Prop := ∀ ρ ∈ Z.carrier, ρ.re = 1 / 2
