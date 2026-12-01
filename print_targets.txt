@@ -2051,3 +2051,6 @@ SIDEExplicitFormula.Window.cq_nonneg_ok
 SIDEExplicitFormula.Window.cQ_least_negative
 SIDEExplicitFormula.Schema.ZQ.OffZero.zq_offline_zero_located
 SIDEExplicitFormula.Schema.ZQ.zq_ne_zero_of_real_one_lt
+SIDEExplicitFormula.DerivativeWall.wronskianAt
+SIDEExplicitFormula.DerivativeWall.pencil_double_zero_iff
+SIDEExplicitFormula.DerivativeWall.simple_zero_iff_wronskian_ne
