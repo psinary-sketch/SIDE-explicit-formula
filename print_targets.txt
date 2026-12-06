@@ -2157,3 +2157,14 @@ SIDEExplicitFormula.Schema.PartAlone.fourConfig
 SIDEExplicitFormula.Schema.PartAlone.fourConfig_re_nonneg
 SIDEExplicitFormula.Schema.PartAlone.partA_offline_liCoeff_nonneg_upTo_one
 SIDEExplicitFormula.Schema.PartAlone.partB_control_natCoeff_offline
+SIDEExplicitFormula.Schema.Barrier.Derives
+SIDEExplicitFormula.Schema.Barrier.derivability_barrier
+SIDEExplicitFormula.Schema.Barrier.ToolsWith
+SIDEExplicitFormula.Schema.Barrier.Tools
+SIDEExplicitFormula.Schema.Barrier.ToolsAgree
+SIDEExplicitFormula.Schema.Barrier.AllOnLine
+SIDEExplicitFormula.Schema.Barrier.zetaWide
+SIDEExplicitFormula.Schema.Barrier.zetaWide_carrier
+SIDEExplicitFormula.Schema.Barrier.tools_zeta
+SIDEExplicitFormula.Schema.Barrier.tools_control
+SIDEExplicitFormula.Schema.Barrier.barrier_at_zeta
