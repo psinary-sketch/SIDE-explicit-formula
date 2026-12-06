@@ -106,6 +106,7 @@ def StieltjesLog : Prop :=
 since ψ⁽ᵏ⁾(1/2) = (−1)^(k+1) k! (2^(k+1) − 1) ζ(k + 1). -/
 def GammaRZetaValues : Prop :=
   ∀ k : ℕ, gammaRLogCoeff (k + 1) = (-1) ^ k * (1 - 1 / (2 : ℂ) ^ (k + 2)) * riemannZeta ((k : ℂ) + 2)
+-- Source: Keiper, Math. Comp. 58 (1992), equation (41), from Abramowitz and Stegun 6.1.33; equivalently DLMF 5.15.3.
 
 /-- **THE WORK-ORDER'S LEMMA (1), AS A PROP**: the Keiper-Taylor identity, read in the Stieltjes constants, the polygamma
 values at 1/2 and log π. -/
