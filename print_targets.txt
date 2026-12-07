@@ -2192,6 +2192,7 @@ SIDEExplicitFormula.Schema.DetectorDrops.g0
 SIDEExplicitFormula.Schema.DetectorDrops.γ0
 SIDEExplicitFormula.Schema.DetectorDrops.k0
 SIDEExplicitFormula.Schema.DetectorDrops.drop_K4_witness
+SIDEExplicitFormula.Schema.Field23.prime_23
 SIDEExplicitFormula.Schema.Field23.chi23
 SIDEExplicitFormula.Schema.Field23.chi23_apply
 SIDEExplicitFormula.Schema.Field23.chi23_ne_one
@@ -2203,6 +2204,16 @@ SIDEExplicitFormula.Schema.Field23.quad23_cases
 SIDEExplicitFormula.Schema.Field23.field23Coeff
 SIDEExplicitFormula.Schema.Field23.field23_coeff_nonneg
 SIDEExplicitFormula.Schema.Field23.field23_beside_control
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.lc
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.lc_le_one
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.lc_eq
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.lc_conv
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.sum_divisors_coprime_mul
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.lc_coprime
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.lc_eq_zero_of_not_isPrimePow
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.cQ_eq_lc
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.rQ_half_not_multiplicative_of_lc
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.lc_one_eq_zero_of_not_isPrimePow
 LiCriterion.XiGrowth.riemannXi_order_le_one
 LiCriterion.xi_order_le_one
 SIDEExplicitFormula.B321.ch_iff_rh

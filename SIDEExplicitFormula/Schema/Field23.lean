@@ -19,6 +19,7 @@ import SIDEExplicitFormula.Schema.Dedekind
 import SIDEExplicitFormula.Window.CQLeast
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+import Mathlib.Tactic.NormNum.Prime
 
 open Complex
 open scoped ComplexOrder
@@ -31,7 +32,13 @@ namespace Field23
 
 open B321 GRHWeil
 
-instance fact_prime_23 : Fact (Nat.Prime 23) := ⟨by norm_num⟩
+/-- 23 is prime. -/
+theorem prime_23 : Nat.Prime 23 := by
+  first
+    | norm_num
+    | decide
+
+instance fact_prime_23 : Fact (Nat.Prime 23) := ⟨prime_23⟩
 
 /-! ## (i) The quadratic character modulo 23 -/
 
@@ -39,10 +46,7 @@ instance fact_prime_23 : Fact (Nat.Prime 23) := ⟨by norm_num⟩
 def chi23 : DirichletCharacter ℂ 23 := (quadraticChar (ZMod 23)).ringHomComp (Int.castRingHom ℂ)
 
 /-- Its value at `a` is the integer value of the quadratic character. -/
-theorem chi23_apply (a : ZMod 23) : chi23 a = ((quadraticChar (ZMod 23) a : ℤ) : ℂ) := by
-  first
-    | rfl
-    | simp [chi23, MulChar.ringHomComp_apply]
+theorem chi23_apply (a : ZMod 23) : chi23 a = ((quadraticChar (ZMod 23) a : ℤ) : ℂ) := rfl
 
 /-- **Not the trivial character.** -/
 theorem chi23_ne_one : chi23 ≠ 1 := by
@@ -55,7 +59,7 @@ theorem chi23_ne_one : chi23 ≠ 1 := by
 /-- **Primitive**: its conductor divides the prime 23 and is not 1. -/
 theorem chi23_isPrimitive : chi23.IsPrimitive := by
   have hd : chi23.conductor ∣ 23 := chi23.conductor_dvd_level
-  rcases ((by norm_num : Nat.Prime 23).eq_one_or_self_of_dvd _ hd) with h1 | h23
+  rcases (prime_23.eq_one_or_self_of_dvd _ hd) with h1 | h23
   · exact absurd (chi23.eq_one_iff_conductor_eq_one.mpr h1) chi23_ne_one
   · exact h23
 
@@ -99,10 +103,8 @@ theorem field23_coeff_nonneg (n : ℕ) : 0 ≤ field23Coeff n := by
       ((ArithmeticFunction.vonMangoldt n * (1 + ((quadraticChar (ZMod 23) (n : ZMod 23) : ℤ) : ℝ)) : ℝ) : ℂ) := by
     unfold field23Coeff
     rw [chi23_apply]
-    first
-      | (push_cast; ring)
-      | push_cast
-      | simp
+    push_cast
+    ring
   rw [e]
   exact Complex.zero_le_real.mpr (mul_nonneg ArithmeticFunction.vonMangoldt_nonneg hq)
 
