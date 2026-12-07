@@ -2187,6 +2187,11 @@ SIDEExplicitFormula.Schema.DetectorDrops.classK_noK2_iff
 SIDEExplicitFormula.Schema.DetectorDrops.classK_noK3_iff
 SIDEExplicitFormula.Schema.DetectorDrops.drop_K2_holds
 SIDEExplicitFormula.Schema.DetectorDrops.drop_K3_holds
+SIDEExplicitFormula.Schema.DetectorDrops.classK_noK4
+SIDEExplicitFormula.Schema.DetectorDrops.g0
+SIDEExplicitFormula.Schema.DetectorDrops.γ0
+SIDEExplicitFormula.Schema.DetectorDrops.k0
+SIDEExplicitFormula.Schema.DetectorDrops.drop_K4_witness
 LiCriterion.XiGrowth.riemannXi_order_le_one
 LiCriterion.xi_order_le_one
 SIDEExplicitFormula.B321.ch_iff_rh
