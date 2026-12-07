@@ -38,7 +38,7 @@ namespace DetectorDrops
 theorem classK_zero : B321.classK (0 : ℝ → ℂ) := by
   refine ⟨fun _ => rfl, contDiff_zero_fun, HasCompactSupport.zero, 0, contDiff_zero_fun, HasCompactSupport.zero, ?_⟩
   unfold Zeta23.EF.weilTest
-  rw [zero_convolution]
+  rw [MeasureTheory.zero_convolution]
 
 /-! ## The row ef: a witness -/
 
