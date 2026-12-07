@@ -2192,6 +2192,17 @@ SIDEExplicitFormula.Schema.DetectorDrops.g0
 SIDEExplicitFormula.Schema.DetectorDrops.γ0
 SIDEExplicitFormula.Schema.DetectorDrops.k0
 SIDEExplicitFormula.Schema.DetectorDrops.drop_K4_witness
+SIDEExplicitFormula.Schema.Field23.chi23
+SIDEExplicitFormula.Schema.Field23.chi23_apply
+SIDEExplicitFormula.Schema.Field23.chi23_ne_one
+SIDEExplicitFormula.Schema.Field23.chi23_isPrimitive
+SIDEExplicitFormula.Schema.Field23.field23Config
+SIDEExplicitFormula.Schema.Field23.field23_rhs
+SIDEExplicitFormula.Schema.Field23.field23_instance
+SIDEExplicitFormula.Schema.Field23.quad23_cases
+SIDEExplicitFormula.Schema.Field23.field23Coeff
+SIDEExplicitFormula.Schema.Field23.field23_coeff_nonneg
+SIDEExplicitFormula.Schema.Field23.field23_beside_control
 LiCriterion.XiGrowth.riemannXi_order_le_one
 LiCriterion.xi_order_le_one
 SIDEExplicitFormula.B321.ch_iff_rh
