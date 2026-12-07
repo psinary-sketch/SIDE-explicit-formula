@@ -12,11 +12,15 @@ and, for `n ≥ 2`, `lc a n = a n · log n − Σ_{d a proper divisor of n} lc a
   (iii) AT THE CONTROL, `rQ_half_not_multiplicative_of_lc`: `cQ 6 = 2 log 6` (`cQ_six`) is not 0 and `6 = 2 · 3`, so by (i) `r_Q/2`
       is not multiplicative -- a second proof of `zq_coeff_not_multiplicative`.
   (iv) AT ζ, `lc_one_eq_zero_of_not_isPrimePow`: the instance of (i) at the constant 1.
+  (ii) CONVERSE, `mul_of_lc_eq_zero`: if `lc a n = 0` for every `n ≥ 2` that is not a prime power, then `a` is multiplicative;
+      its step, `mul_of_lc_coprime`, by the same split of the divisors of `m n` and strong induction on `m n`;
+      `lc_eq_zero_iff_mul` states (i) and (ii) together.
 Nothing here proves RH or GRH or locates any zero.
 -/
 import SIDEExplicitFormula.Schema.ZQ.Mechanism.CoeffSign
 import Mathlib.Data.Finset.NatDivisors
 import Mathlib.Data.Nat.Factorization.Induction
+import Mathlib.Data.Nat.Factorization.PrimePow
 import Mathlib.Algebra.IsPrimePow
 
 open scoped Pointwise
@@ -228,6 +232,124 @@ theorem rQ_half_not_multiplicative_of_lc :
 /-- **(iv) AT ζ**: the instance of (i) at the constant 1, whose `lc` is von Mangoldt's function. -/
 theorem lc_one_eq_zero_of_not_isPrimePow : ∀ n : ℕ, 2 ≤ n → ¬ IsPrimePow n → lc (fun _ => (1 : ℝ)) n = 0 :=
   lc_eq_zero_of_not_isPrimePow (fun _ => (1 : ℝ)) rfl (fun _ _ _ => (one_mul (1 : ℝ)).symm)
+
+/-! ## (ii) The converse -/
+
+/-- A product of coprime factors, each at least 2, is not a prime power. -/
+theorem not_isPrimePow_coprime_mul {d1 d2 : ℕ} (h : Nat.Coprime d1 d2) (h1 : 2 ≤ d1) (h2 : 2 ≤ d2) :
+    ¬ IsPrimePow (d1 * d2) := by
+  intro hp
+  rcases (Nat.Coprime.isPrimePow_dvd_mul h hp).mp (dvd_refl _) with h' | h'
+  · have := Nat.le_of_dvd (by omega) h'
+    nlinarith
+  · have := Nat.le_of_dvd (by omega) h'
+    nlinarith
+
+/-- **THE STEP OF (ii)**: if `lc a` vanishes off the prime powers, then `a (m n) = a m · a n` for coprime `m, n`. -/
+theorem mul_of_lc_coprime (a : ℕ → ℝ) (ha1 : a 1 = 1) (hz : ∀ n : ℕ, 2 ≤ n → ¬ IsPrimePow n → lc a n = 0) :
+    ∀ N m n, m * n = N → Nat.Coprime m n → a (m * n) = a m * a n := by
+  intro N
+  refine Nat.strong_induction_on N ?_
+  intro N ih m n hN hcop
+  rcases (by omega : m = 0 ∨ m = 1 ∨ 2 ≤ m) with rfl | rfl | hm
+  · have h1 : n = 1 := by simpa using hcop
+    subst h1
+    simp [ha1]
+  · simp [ha1]
+  rcases (by omega : n = 0 ∨ n = 1 ∨ 2 ≤ n) with rfl | rfl | hn
+  · have h1 : m = 1 := by simpa using hcop
+    omega
+  · simp [ha1]
+  have hm0 : m ≠ 0 := by omega
+  have hn0 : n ≠ 0 := by omega
+  have hl1 : lc a 1 = 0 := lc_le_one a le_rfl
+  have hterm : ∀ d1 ∈ m.divisors, ∀ d2 ∈ n.divisors,
+      lc a (d1 * d2) * a (m * n / (d1 * d2))
+        = (if d2 = 1 then lc a d1 * a (m / d1) else 0) * a n
+          + (if d1 = 1 then lc a d2 * a (n / d2) else 0) * a m := by
+    intro d1 hd1 d2 hd2
+    have h1 : d1 ∣ m := Nat.dvd_of_mem_divisors hd1
+    have h2 : d2 ∣ n := Nat.dvd_of_mem_divisors hd2
+    have hd10 : 0 < d1 := Nat.pos_of_mem_divisors hd1
+    have hd20 : 0 < d2 := Nat.pos_of_mem_divisors hd2
+    rw [← Nat.div_mul_div_comm h1 h2]
+    by_cases e1 : d1 = 1
+    · by_cases e2 : d2 = 1
+      · subst e1
+        subst e2
+        simp [hl1]
+      · subst e1
+        have hq : n / d2 < n := Nat.div_lt_self (by omega) (by omega)
+        have hlt : m * (n / d2) < N := by
+          rw [← hN]
+          nlinarith
+        have hc : Nat.Coprime m (n / d2) := Nat.Coprime.of_dvd (dvd_refl m) (Nat.div_dvd_of_dvd h2) hcop
+        rw [Nat.div_one, one_mul, ih (m * (n / d2)) hlt m (n / d2) rfl hc, if_neg e2, if_pos rfl]
+        ring
+    · by_cases e2 : d2 = 1
+      · subst e2
+        have hq : m / d1 < m := Nat.div_lt_self (by omega) (by omega)
+        have hlt : m / d1 * n < N := by
+          rw [← hN]
+          nlinarith
+        have hc : Nat.Coprime (m / d1) n := Nat.Coprime.of_dvd (Nat.div_dvd_of_dvd h1) (dvd_refl n) hcop
+        rw [Nat.div_one, mul_one, ih (m / d1 * n) hlt (m / d1) n rfl hc, if_pos rfl, if_neg e1]
+        ring
+      · have hd1' : 2 ≤ d1 := by omega
+        have hd2' : 2 ≤ d2 := by omega
+        have hcop' : Nat.Coprime d1 d2 := Nat.Coprime.of_dvd h1 h2 hcop
+        rw [hz (d1 * d2) (by nlinarith) (not_isPrimePow_coprime_mul hcop' hd1' hd2'), if_neg e2, if_neg e1]
+        ring
+  have T1 : ∑ d1 ∈ m.divisors, ∑ d2 ∈ n.divisors, (if d2 = 1 then lc a d1 * a (m / d1) else 0) * a n
+      = a n * (a m * Real.log m) := by
+    rw [← lc_conv a ha1 hm0, Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun d1 _ => ?_)
+    rw [Finset.sum_eq_single 1]
+    · rw [if_pos rfl]
+      ring
+    · intro d2 _ h
+      rw [if_neg h, zero_mul]
+    · intro h
+      exact absurd (Nat.one_mem_divisors.mpr hn0) h
+  have T2 : ∑ d1 ∈ m.divisors, ∑ d2 ∈ n.divisors, (if d1 = 1 then lc a d2 * a (n / d2) else 0) * a m
+      = a m * (a n * Real.log n) := by
+    rw [Finset.sum_eq_single 1]
+    · rw [← lc_conv a ha1 hn0, Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun d2 _ => ?_)
+      rw [if_pos rfl]
+      ring
+    · intro d1 _ h
+      exact Finset.sum_eq_zero (fun d2 _ => by rw [if_neg h, zero_mul])
+    · intro h
+      exact absurd (Nat.one_mem_divisors.mpr hm0) h
+  have hS2 : ∑ d1 ∈ m.divisors, ∑ d2 ∈ n.divisors, lc a (d1 * d2) * a (m * n / (d1 * d2))
+      = ∑ d1 ∈ m.divisors, ∑ d2 ∈ n.divisors,
+          ((if d2 = 1 then lc a d1 * a (m / d1) else 0) * a n
+            + (if d1 = 1 then lc a d2 * a (n / d2) else 0) * a m) :=
+    Finset.sum_congr rfl (fun d1 hd1 => Finset.sum_congr rfl (fun d2 hd2 => hterm d1 hd1 d2 hd2))
+  have hS := lc_conv a ha1 (Nat.mul_ne_zero hm0 hn0)
+  rw [sum_divisors_coprime_mul hcop (fun d => lc a d * a (m * n / d)), hS2] at hS
+  simp only [Finset.sum_add_distrib] at hS
+  rw [T1, T2, Nat.cast_mul,
+    Real.log_mul (Nat.cast_ne_zero.mpr hm0) (Nat.cast_ne_zero.mpr hn0)] at hS
+  have hm1 : (1 : ℝ) < m := by exact_mod_cast (by omega : 1 < m)
+  have hn1 : (1 : ℝ) < n := by exact_mod_cast (by omega : 1 < n)
+  have hpos : 0 < Real.log m + Real.log n := add_pos (Real.log_pos hm1) (Real.log_pos hn1)
+  have key : (a (m * n) - a m * a n) * (Real.log m + Real.log n) = 0 := by
+    linear_combination (-1 : ℝ) * hS
+  rcases mul_eq_zero.mp key with h | h
+  · linarith
+  · linarith
+
+/-- **(ii) CONVERSE**: if `a 1 = 1` and `lc a n = 0` for every `n ≥ 2` that is not a prime power, then `a` is multiplicative. -/
+theorem mul_of_lc_eq_zero (a : ℕ → ℝ) (ha1 : a 1 = 1) (hz : ∀ n : ℕ, 2 ≤ n → ¬ IsPrimePow n → lc a n = 0) :
+    ∀ m n, Nat.Coprime m n → a (m * n) = a m * a n :=
+  fun m n h => mul_of_lc_coprime a ha1 hz (m * n) m n rfl h
+
+/-- **(i) AND (ii) TOGETHER**: for `a 1 = 1`, `a` is multiplicative exactly when `lc a` vanishes off the prime powers. -/
+theorem lc_eq_zero_iff_mul (a : ℕ → ℝ) (ha1 : a 1 = 1) :
+    (∀ n : ℕ, 2 ≤ n → ¬ IsPrimePow n → lc a n = 0) ↔ ∀ m n, Nat.Coprime m n → a (m * n) = a m * a n :=
+  ⟨mul_of_lc_eq_zero a ha1, lc_eq_zero_of_not_isPrimePow a ha1⟩
 
 end MultLogDeriv
 end ZQ

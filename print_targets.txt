@@ -2214,6 +2214,10 @@ SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.lc_eq_zero_of_not_isPrimePow
 SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.cQ_eq_lc
 SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.rQ_half_not_multiplicative_of_lc
 SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.lc_one_eq_zero_of_not_isPrimePow
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.not_isPrimePow_coprime_mul
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.mul_of_lc_coprime
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.mul_of_lc_eq_zero
+SIDEExplicitFormula.Schema.ZQ.MultLogDeriv.lc_eq_zero_iff_mul
 LiCriterion.XiGrowth.riemannXi_order_le_one
 LiCriterion.xi_order_le_one
 SIDEExplicitFormula.B321.ch_iff_rh

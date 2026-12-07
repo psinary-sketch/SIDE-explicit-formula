@@ -34,9 +34,7 @@ open B321 GRHWeil
 
 /-- 23 is prime. -/
 theorem prime_23 : Nat.Prime 23 := by
-  first
-    | norm_num
-    | decide
+  norm_num
 
 instance fact_prime_23 : Fact (Nat.Prime 23) := ⟨prime_23⟩
 
