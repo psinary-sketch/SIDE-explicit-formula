@@ -2168,6 +2168,12 @@ SIDEExplicitFormula.Schema.Barrier.zetaWide_carrier
 SIDEExplicitFormula.Schema.Barrier.tools_zeta
 SIDEExplicitFormula.Schema.Barrier.tools_control
 SIDEExplicitFormula.Schema.Barrier.barrier_at_zeta
+SIDEExplicitFormula.Schema.Barrier.GammaShape
+SIDEExplicitFormula.Schema.Barrier.ToolsT
+SIDEExplicitFormula.Schema.Barrier.ToolsTAgree
+SIDEExplicitFormula.Schema.Barrier.gammaShape_zeta
+SIDEExplicitFormula.Schema.Barrier.gammaShape_control
+SIDEExplicitFormula.Schema.Barrier.barrier_at_zeta_T
 LiCriterion.XiGrowth.riemannXi_order_le_one
 LiCriterion.xi_order_le_one
 SIDEExplicitFormula.B321.ch_iff_rh

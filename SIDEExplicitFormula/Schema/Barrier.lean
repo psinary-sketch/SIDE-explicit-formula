@@ -183,6 +183,47 @@ theorem barrier_at_zeta :
   obtain ⟨ρ, hρ, hre⟩ := SIDEExplicitFormula.Schema.ZQ.OffZero.zq_offline_zero
   exact hre (hall ρ hρ)
 
+/-! ## The list with the gamma factor in the paper's shape (act b785, ruling (R395)(4)(b))
+
+As compiled above, `Tools` lets the gamma factor `G` be any function, and the zero function meets the functional equation, so
+`barrier_at_zeta` is a statement about a list weaker than the list T of Invariance Barriers in Analytic Number Theory, §2. Here
+`G` is confined to the two shapes the paper's T3 names: `q^(−s) · Gammaℝ s` or `q^(−s) · Γ(s)` for a positive real `q`.
+`Gammaℝ s = π^(−s/2) Γ(s/2)` (Mathlib's `Gammaℝ_def`) stands as its own alternative. -/
+
+/-- **The gamma factor's shape**: a positive real `q` with `G s = q^(−s) · Gammaℝ s` for every `s`, or `G s = q^(−s) · Γ(s)` for
+every `s`. -/
+def GammaShape (G : ℂ → ℂ) : Prop :=
+  ∃ q : ℝ, 0 < q ∧
+    ((∀ s : ℂ, G s = (q : ℂ) ^ (-s) * Gammaℝ s) ∨ (∀ s : ℂ, G s = (q : ℂ) ^ (-s) * Complex.Gamma s))
+
+/-- **The list T** `ToolsT f`: some coefficients and some gamma factor of that shape carry `ToolsWith`. -/
+def ToolsT (f : ℂ → ℂ) : Prop := ∃ (a : ℕ → ℂ) (G : ℂ → ℂ), GammaShape G ∧ ToolsWith a G f
+
+/-- Two functions agree for the list T when each carries it. -/
+def ToolsTAgree (f g : ℂ → ℂ) : Prop := ToolsT f ∧ ToolsT g
+
+/-- ζ's gamma factor `Gammaℝ` has the shape, at `q = 1`. -/
+theorem gammaShape_zeta : GammaShape Gammaℝ :=
+  ⟨1, one_pos, Or.inl fun s => by rw [Complex.ofReal_one, Complex.one_cpow, one_mul]⟩
+
+/-- The control's gamma factor `(2π/√23)^(−s) Γ(s)` has the shape, at `q = 2π/√23`. -/
+theorem gammaShape_control :
+    GammaShape (fun s => SIDEExplicitFormula.Schema.qBase ^ (-s) * Complex.Gamma s) :=
+  ⟨SIDEExplicitFormula.Schema.ZQ.lam, SIDEExplicitFormula.Schema.ZQ.lam_pos, Or.inr fun _ => rfl⟩
+
+/-- **THE BARRIER FOR THE LIST T.** The list T holds of `riemannZeta` and of the control `zqFn`, and over the class of functions
+carrying it `riemannZeta` does not derive "every zero of the configuration has real part `1/2`": the control carries the list T
+and has a zero off the line (`zq_offline_zero`). -/
+theorem barrier_at_zeta_T :
+    ToolsT riemannZeta ∧ ToolsT SIDEExplicitFormula.Schema.ZQ.zqFn ∧
+      ¬ Derives ToolsTAgree AllOnLine riemannZeta := by
+  have hz : ToolsT riemannZeta := ⟨1, Gammaℝ, gammaShape_zeta, tools_zeta⟩
+  have hq : ToolsT SIDEExplicitFormula.Schema.ZQ.zqFn := ⟨_, _, gammaShape_control, tools_control⟩
+  refine ⟨hz, hq, derivability_barrier (y := SIDEExplicitFormula.Schema.ZQ.zqFn) ⟨hz, hq⟩ ?_⟩
+  intro hall
+  obtain ⟨ρ, hρ, hre⟩ := SIDEExplicitFormula.Schema.ZQ.OffZero.zq_offline_zero
+  exact hre (hall ρ hρ)
+
 end Barrier
 end Schema
 end SIDEExplicitFormula
