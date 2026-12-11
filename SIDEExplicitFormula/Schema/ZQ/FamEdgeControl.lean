@@ -1,0 +1,36 @@
+/-
+SIDE-explicit-formula -- SIDEExplicitFormula/Schema/ZQ/FamEdgeControl.lean
+THIS PROGRAMME'S WORK (act b798, ruling (R408)(4)(d), the control on the build T1-b of the order W-ORD-ZQ-FAMILY) -- NOT VENDORED.
+SPIRAL_MAP section 7 rule 9 applies here in full: `theorem`, never `lemma`.
+
+A CONTROL, AND NO TEST OF ANYTHING NEW ([T](5)). At the form `control` of Family.lean, `(1, 1, 6)`, the abscissa `3/2` is an edge in the
+sense of FamBound.lean (`famEdge_control`): the tail at `3/2` is the control's series at `3/2` less `r(1) = 2` (`famTail_eq`, Family.lean
+`famR_control_fun`, LogDeriv.lean `rQ_one`), and that series is less than `4` (Bound.lean :370 `zq_three_halves_tsum_lt`). So the
+family's half-plane at the control's own abscissa is the control's (`famZqFn_ne_zero_control`, beside LogDeriv.lean :341). It is known
+before it is compiled; it says the family's statements at `3/2` are the control's statements, and it is named a control wherever it is
+cited. Nothing here locates a zero or proves RH or GRH for any function.
+-/
+import SIDEExplicitFormula.Schema.ZQ.FamBound
+import SIDEExplicitFormula.Schema.ZQ.LogDeriv
+
+noncomputable section
+
+namespace SIDEExplicitFormula
+namespace Schema
+namespace ZQFamily
+
+/-- **THE CONTROL** ([T](5)): at `(1, 1, 6)` the abscissa `3/2` is an edge. -/
+theorem famEdge_control : FamEdge control (3 / 2) := by
+  refine ⟨by norm_num, ?_⟩
+  rw [famTail_eq (Q := control) rfl rfl (by norm_num), famR_control_fun, ZQ.rQ_one]
+  have h := ZQ.zq_three_halves_tsum_lt
+  push_cast
+  linarith
+
+/-- **THE CONTROL, the half-plane** ([T](5)): at `(1, 1, 6)` the family's function has no zero on `Re s ≥ 3/2`. -/
+theorem famZqFn_ne_zero_control (s : ℂ) (hs : 3 / 2 ≤ s.re) : famZqFn control rfl rfl s ≠ 0 :=
+  famZqFn_ne_zero_of_edge_le rfl rfl famEdge_control s hs
+
+end ZQFamily
+end Schema
+end SIDEExplicitFormula
