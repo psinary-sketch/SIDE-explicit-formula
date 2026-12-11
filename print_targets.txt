@@ -2356,3 +2356,6 @@ SIDEExplicitFormula.Schema.ZQFamily.famZqFn_continuation
 SIDEExplicitFormula.Schema.ZQFamily.exists_famContinuation
 SIDEExplicitFormula.Schema.ZQFamily.famZqFn_control
 SIDEExplicitFormula.Schema.ZQFamily.famContinuation_control_agrees
+SIDEExplicitFormula.Schema.ZQFamily.famR_one_pos
+SIDEExplicitFormula.Schema.ZQFamily.famContinuation_ne_zero_of_real_one_lt
+SIDEExplicitFormula.Schema.ZQFamily.famZqFn_ne_zero_of_real_one_lt
