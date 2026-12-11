@@ -2316,3 +2316,7 @@ SIDEExplicitFormula.Schema.ZQFamily.famHasSum_fiber
 SIDEExplicitFormula.Schema.ZQFamily.famLattice_rpow_summable
 SIDEExplicitFormula.Schema.ZQFamily.famR_term_summable
 SIDEExplicitFormula.Schema.ZQFamily.fam_summable
+SIDEExplicitFormula.Schema.ZQFamily.famThetaU
+SIDEExplicitFormula.Schema.ZQFamily.famThetaU_eq
+SIDEExplicitFormula.Schema.ZQFamily.famThetaU_inversion
+SIDEExplicitFormula.Schema.ZQFamily.famThetaU_inversion_c
