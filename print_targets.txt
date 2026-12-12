@@ -2505,3 +2505,10 @@ SIDEExplicitFormula.Schema.ZQFamily.famHfn_decay
 SIDEExplicitFormula.Schema.ZQFamily.famDigamma_growth
 SIDEExplicitFormula.Schema.ZQFamily.famXi_control_eq
 SIDEExplicitFormula.Schema.ZQFamily.famXi_control
+SIDEExplicitFormula.Schema.ZQFamily.famMem_zeroSet_of_im
+SIDEExplicitFormula.Schema.ZQFamily.famZq_norm_le_famA
+SIDEExplicitFormula.Schema.ZQFamily.famLandau_im_ge
+SIDEExplicitFormula.Schema.ZQFamily.famLandau_re_ge
+SIDEExplicitFormula.Schema.ZQFamily.famLandau_norm_add_le
+SIDEExplicitFormula.Schema.ZQFamily.famLandau_zero_mem
+SIDEExplicitFormula.Schema.ZQFamily.famZq_logDeriv_partial_fraction
