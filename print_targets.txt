@@ -2520,3 +2520,9 @@ SIDEExplicitFormula.Schema.ZQFamily.famHeights_ball
 SIDEExplicitFormula.Schema.ZQFamily.famLogDeriv_le_of_sep
 SIDEExplicitFormula.Schema.ZQFamily.famZq_good_heights_at
 SIDEExplicitFormula.Schema.ZQFamily.famZq_good_heights
+SIDEExplicitFormula.Schema.ZQFamily.famXi_residue_zero
+SIDEExplicitFormula.Schema.ZQFamily.famXi_residue_one
+SIDEExplicitFormula.Schema.ZQFamily.famMem_C
+SIDEExplicitFormula.Schema.ZQFamily.famZq_rectangle_identity
+SIDEExplicitFormula.Schema.ZQFamily.famZq_horizontal_vanish
+SIDEExplicitFormula.Schema.ZQFamily.exists_famContour
