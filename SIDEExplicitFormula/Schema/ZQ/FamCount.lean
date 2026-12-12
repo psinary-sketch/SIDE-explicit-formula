@@ -176,6 +176,7 @@ theorem famA_lower {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {E : ℝ} (hE : F
 def famHalf (Z : FamConfig) (t : ℝ) : ℝ :=
   ∑ᶠ ρ ∈ famWindow Z t (t + 1) ∩ {ρ | 1 / 2 ≤ ρ.re}, (Z.mult ρ : ℝ)
 
+set_option maxHeartbeats 1600000 in
 /-- **THE DISC** at an edge `3/2 + n`: the `Re ρ ≥ 1/2` half-window count is `≪ log(|t| + 3)` at every `t`. -/
 theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
     ∃ A₁ : ℝ, ∀ t : ℝ, famHalf (famZeroConfig Q ha hb hE) t ≤ A₁ * Real.log (|t| + 3) := by
@@ -243,10 +244,10 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
     rw [hR] at hzr hzi
     obtain ⟨hz1, hz2⟩ := abs_le.mp hzr
     obtain ⟨hz3, hz4⟩ := abs_le.mp hzi
-    have a1 : -(95 / 100) * m ≤ m * z.re := by nlinarith [mul_nonneg hm0 (by linarith : (0 : ℝ) ≤ z.re + 95 / 100)]
-    have a2 : m * z.re ≤ 95 / 100 * m := by nlinarith [mul_nonneg hm0 (by linarith : (0 : ℝ) ≤ 95 / 100 - z.re)]
-    have a3 : -(95 / 100) * m ≤ m * z.im := by nlinarith [mul_nonneg hm0 (by linarith : (0 : ℝ) ≤ z.im + 95 / 100)]
-    have a4 : m * z.im ≤ 95 / 100 * m := by nlinarith [mul_nonneg hm0 (by linarith : (0 : ℝ) ≤ 95 / 100 - z.im)]
+    have a1 : m * (-(95 / 100)) ≤ m * z.re := mul_le_mul_of_nonneg_left hz1 hm0
+    have a2 : m * z.re ≤ m * (95 / 100) := mul_le_mul_of_nonneg_left hz2 hm0
+    have a3 : m * (-(95 / 100)) ≤ m * z.im := mul_le_mul_of_nonneg_left hz3 hm0
+    have a4 : m * z.im ≤ m * (95 / 100) := mul_le_mul_of_nonneg_left hz4 hm0
     have hsre : s.re = E + 13 / 10 * m * z.re := by
       rw [hs, Complex.add_re, hc₀re, hκ, famKappa_re]
     have hsim : s.im = t + 1 / 2 + 13 / 10 * m * z.im := by
@@ -254,16 +255,16 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
     have hsh : famShift n = 2 * (n : ℝ) + 2 := rfl
     have hsr : -1 / 2 - (n : ℝ) ≤ s.re := by
       rw [hsre]
-      nlinarith
+      linarith
     have hNs : ‖s + (famShift n : ℂ)‖ ≤ |t| + L := by
       have h2 := Complex.norm_le_abs_re_add_abs_im (s + (famShift n : ℂ))
       rw [famShift_re, famShift_im] at h2
       have h3 : |s.re + famShift n| ≤ 5 * m := by
         rw [hsre, hsh]
-        exact abs_le.mpr ⟨by nlinarith, by nlinarith⟩
+        exact abs_le.mpr ⟨by linarith, by linarith⟩
       have h4 : |s.im| ≤ |t| + 2 * m := by
         rw [hsim]
-        exact abs_le.mpr ⟨by nlinarith [neg_abs_le t], by nlinarith [le_abs_self t]⟩
+        exact abs_le.mpr ⟨by linarith [neg_abs_le t], by linarith [le_abs_self t]⟩
       linarith
     have hinv : 0 ≤ δ⁻¹ := inv_nonneg.mpr hδ.le
     calc ‖g z‖ = ‖famA Q ha hb s‖ * ‖u‖ := norm_mul _ _
@@ -307,13 +308,13 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
         have hb' : ρ.re < E := famRho_re_lt ha hb hE hρZ
         have hc : 1 / 2 ≤ ρ.re := hρre
         have b1 : (ρ.re - E) * (ρ.re - E) ≤ (E - 1 / 2) * (E - 1 / 2) := by
-          nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ ρ.re - 1 / 2) (by linarith : (0 : ℝ) ≤ 2 * E - 1 / 2 - ρ.re)]
+          linarith [mul_nonneg (by linarith : (0 : ℝ) ≤ ρ.re - 1 / 2) (by linarith : (0 : ℝ) ≤ 2 * E - 1 / 2 - ρ.re)]
         have b2 : (ρ.im - (t + 1 / 2)) * (ρ.im - (t + 1 / 2)) ≤ 1 / 4 := by
-          nlinarith [mul_nonneg (sub_nonneg.mpr hρt.le) (sub_nonneg.mpr hρt1)]
+          linarith [mul_nonneg (sub_nonneg.mpr hρt.le) (sub_nonneg.mpr hρt1)]
         have hE1 : 1 ≤ E - 1 / 2 := by linarith
         have b3 : (E - 1 / 2) * (E - 1 / 2) + 1 / 4 ≤ (87 / 100 * (13 / 10 * m)) ^ 2 := by
           rw [hmE]
-          nlinarith [mul_self_le_mul_self (by norm_num : (0 : ℝ) ≤ 1) hE1]
+          linarith [mul_self_le_mul_self (by norm_num : (0 : ℝ) ≤ 1) hE1]
         linarith
       exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by linarith) two_ne_zero).mp hsq
     · show g (φ ρ) = 0
@@ -345,7 +346,7 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
   have hlogL0 : 0 ≤ Real.log L := Real.log_nonneg hL1
   have hlogLt : Real.log (|t| + L) ≤ (Real.log L + 1) * Real.log (|t| + 3) := by
     have h1 : |t| + L ≤ L * (|t| + 3) := by
-      nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ L - 1) (abs_nonneg t)]
+      linarith [mul_nonneg (by linarith : (0 : ℝ) ≤ L - 1) (abs_nonneg t)]
     have h2 : Real.log (|t| + L) ≤ Real.log L + Real.log (|t| + 3) := by
       rw [← Real.log_mul (by linarith : (0 : ℝ) < L).ne' (by positivity)]
       exact Real.log_le_log htL h1
