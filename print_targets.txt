@@ -2512,3 +2512,11 @@ SIDEExplicitFormula.Schema.ZQFamily.famLandau_re_ge
 SIDEExplicitFormula.Schema.ZQFamily.famLandau_norm_add_le
 SIDEExplicitFormula.Schema.ZQFamily.famLandau_zero_mem
 SIDEExplicitFormula.Schema.ZQFamily.famZq_logDeriv_partial_fraction
+SIDEExplicitFormula.Schema.ZQFamily.famLocalCount
+SIDEExplicitFormula.Schema.ZQFamily.famSum_mult_windows
+SIDEExplicitFormula.Schema.ZQFamily.famCard_le_sum_mult
+SIDEExplicitFormula.Schema.ZQFamily.famIm_mem_of_ball
+SIDEExplicitFormula.Schema.ZQFamily.famHeights_ball
+SIDEExplicitFormula.Schema.ZQFamily.famLogDeriv_le_of_sep
+SIDEExplicitFormula.Schema.ZQFamily.famZq_good_heights_at
+SIDEExplicitFormula.Schema.ZQFamily.famZq_good_heights
