@@ -86,7 +86,7 @@ theorem famArch_split (Q : BinForm) {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (h
       (by positivity : (0 : ℝ) ≤ 2 * CG) hψb
   have iNh : Integrable (fun r : ℝ => paperFT k r * (-(2 * (Real.log (famLam Q) : ℂ)))) :=
     GRHWeil.integrable_mul_of_decay_log (ψ := fun _ : ℝ => -(2 * (Real.log (famLam Q) : ℂ))) hcont_h hC0 hbh
-      continuous_const (norm_nonneg _) le_rfl (fun r => by simp)
+      continuous_const (norm_nonneg (-(2 * (Real.log (famLam Q) : ℂ)))) le_rfl (fun r => by simp)
   have hbr : ∀ r : ℝ, paperFT k r * (famBracket Q r : ℂ)
       = paperFT k r * (Complex.digamma (1 / 2 + r * I) + Complex.digamma (1 / 2 - r * I))
         + paperFT k r * (-(2 * (Real.log (famLam Q) : ℂ))) := by
