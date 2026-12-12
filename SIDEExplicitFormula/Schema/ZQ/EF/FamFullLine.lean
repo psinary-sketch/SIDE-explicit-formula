@@ -19,6 +19,7 @@ heights (EF/FamContour.lean, EF/FamHeights.lean). [T](3):
   tending to the whole by FamZeroSum.lean.
 The definitions of Family.lean are used as they stand. Nothing here locates a zero or proves RH or GRH for any function.
 -/
+import SIDEExplicitFormula.Schema.ZQ.FamLogDeriv
 import SIDEExplicitFormula.Schema.ZQ.EF.FamZeroSum
 import SIDEExplicitFormula.Schema.ZQ.EF.FamContour
 import SIDEExplicitFormula.Schema.ZQ.EF.FullLine
