@@ -2553,3 +2553,6 @@ SIDEExplicitFormula.Schema.ZQFamily.famHfn_zero_eq
 SIDEExplicitFormula.Schema.ZQFamily.famHfn_one_eq
 SIDEExplicitFormula.Schema.ZQFamily.famZq_explicitFormula
 SIDEExplicitFormula.Schema.ZQFamily.familyBody_of_a_one_b_one
+SIDEExplicitFormula.Schema.ZQFamily.FamShape
+SIDEExplicitFormula.Schema.ZQFamily.famShape_of_a_one_b_one
+SIDEExplicitFormula.Schema.ZQFamily.familyBody_of_shape
