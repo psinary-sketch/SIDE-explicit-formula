@@ -17,6 +17,9 @@ TARGET STATEMENT, `exists_famCount`: for every form with `a = b = 1` a function 
 the count. The definitions of Family.lean are used as they stand. Nothing here locates a zero or proves RH or GRH for any function.
 SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
 hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
+SINCE ACT b808 ((R418)(4)(b), [T](3), [T](7)(v)): the lower bound at the centre reads `(E − 1)(r(m) − tail(E))/m^E` with `m = famLead Q`
+the leading value (FamLead.lean) in the place of 1, the factor `m^{−E}` a constant; the bundle is the eight fields, so the count holds at
+every form.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamZeros
 import Zeta23.FromPNTPlus.StrongPNTPrefix
@@ -158,14 +161,21 @@ theorem famKappa_im (r : ℝ) (z : ℂ) : ((r : ℂ) * z).im = r * z.im := by
   rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
   ring
 
-/-- **The lower bound at the centre** ([T](6)(vi)): `|famA c| ≥ (E − 1)(r(1) − tail(E))` on the line `Re c = E` of an edge. -/
+/-- **The lower bound at the centre** ([T](6)(vi)): `|famA c| ≥ (E − 1)(r(m) − tail(E))/m^E` on the line `Re c = E` of an edge, `m` the
+leading value. -/
 theorem famA_lower {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E) {c : ℂ} (hc : c.re = E) :
-    (E - 1) * ((famR Q 1 : ℝ) - famTail Q E) ≤ ‖famA Q hShape c‖ := by
+    (E - 1) * (((famR Q (famLead Q) : ℝ) - famTail Q E) / (famLead Q : ℝ) ^ E) ≤ ‖famA Q hShape c‖ := by
   have hc1 : c ≠ 1 := fun h => by
     rw [h, Complex.one_re] at hc
     linarith [hE.1]
-  have hZ := (famZqFn_halfPlane hShape hE c hc.ge).2.2.1
-  have hT := (famZqFn_halfPlane hShape hE c hc.ge).2.1
+  have hZ0 := (famZqFn_halfPlane hShape hE c hc.ge).2.2.1
+  have hT0 := (famZqFn_halfPlane hShape hE c hc.ge).2.1
+  rw [hc] at hZ0
+  have hp : (0 : ℝ) < (famLead Q : ℝ) ^ E := Real.rpow_pos_of_pos (famLead_pos_real Q) E
+  have hZ : ((famR Q (famLead Q) : ℝ) - famTail Q E) / (famLead Q : ℝ) ^ E ≤ ‖famZqFn Q hShape c‖ := by
+    rw [div_le_iff₀ hp, mul_comm]
+    exact hZ0
+  have hT : 0 < ((famR Q (famLead Q) : ℝ) - famTail Q E) / (famLead Q : ℝ) ^ E := div_pos hT0 hp
   have hrez : (1 - c).re = 1 - E := by rw [Complex.sub_re, Complex.one_re, hc]
   have h5 : E - 1 ≤ ‖1 - c‖ := by
     have h := Complex.abs_re_le_norm (1 - c)
@@ -189,8 +199,8 @@ theorem famHalf_count {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdg
   have hm1 : 1 ≤ m := by linarith
   have hm0 : 0 ≤ m := by linarith
   have hmE : m = E - 1 / 2 := by linarith
-  set δ : ℝ := (E - 1) * ((famR Q 1 : ℝ) - famTail Q E) with hδdef
-  have hδ : 0 < δ := mul_pos (by linarith) (sub_pos.mpr hE.2)
+  set δ : ℝ := (E - 1) * (((famR Q (famLead Q) : ℝ) - famTail Q E) / (famLead Q : ℝ) ^ E) with hδdef
+  have hδ : 0 < δ := mul_pos (by linarith) (div_pos (sub_pos.mpr hE.2) (Real.rpow_pos_of_pos (famLead_pos_real Q) E))
   set L : ℝ := 7 * m with hL
   have hL1 : 1 ≤ L := by linarith
   set K' : ℝ := (M + 1) * δ⁻¹ with hK'

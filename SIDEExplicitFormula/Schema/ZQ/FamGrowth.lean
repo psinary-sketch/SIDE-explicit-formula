@@ -15,6 +15,9 @@ form-free gamma bounds are called as they stand; the control's entire function `
 they stand. Nothing here locates a zero or proves RH or GRH for any function.
 SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
 hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
+SINCE ACT b808 ((R418)(4)(b), [T](3), [T](7)(v)): the upper bound of FamBound.lean is `r(m) + tail(E)` with `m = famLead Q` the leading
+value (FamLead.lean) in the place of 1, and the bounds here read `r(m)` where they read `r(1)`, with no factor; the bundle is the eight
+fields, so the statements hold at every form.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamBound
 import SIDEExplicitFormula.Schema.ZQ.Growth
@@ -241,7 +244,7 @@ theorem norm_add_nat_le_famShift (n : ℕ) {s : ℂ} (h : s.re = -1 / 2 - (n : �
 /-- The right line: `|famA(s)| ≤ (r(1) + tail(E)) |s + 2n + 2|^{2n+3}` on `Re s ≥ E = 3/2 + n`. -/
 theorem famA_right {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) {s : ℂ}
     (hs : 3 / 2 + (n : ℝ) ≤ s.re) :
-    ‖famA Q hShape s‖ ≤ ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := by
+    ‖famA Q hShape s‖ ≤ ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := by
   have h0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hs1 : s ≠ 1 := fun h => by
     rw [h, Complex.one_re] at hs
@@ -249,18 +252,18 @@ theorem famA_right {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q
   have h1 : -1 / 2 - (n : ℝ) ≤ s.re := by linarith
   have hN1 := one_le_norm_famShift n h1
   have hN3 : ‖s + (famShift n : ℂ)‖ ≤ ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := le_self_pow₀ hN1 (by omega)
-  have hR0 : 0 ≤ (famR Q 1 : ℝ) + famTail Q (3 / 2 + n) := add_nonneg (Nat.cast_nonneg _) (famTail_nonneg Q _)
+  have hR0 : 0 ≤ (famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n) := add_nonneg (Nat.cast_nonneg _) (famTail_nonneg Q _)
   rw [famA_eq hShape hs1, norm_mul]
-  calc ‖1 - s‖ * ‖famZqFn Q hShape s‖ ≤ ‖s + (famShift n : ℂ)‖ * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) :=
+  calc ‖1 - s‖ * ‖famZqFn Q hShape s‖ ≤ ‖s + (famShift n : ℂ)‖ * ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n)) :=
         mul_le_mul (norm_one_sub_le_famShift n h1) (famZqFn_norm_le hShape hE.1 s hs) (norm_nonneg _) (norm_nonneg _)
-    _ = ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ := mul_comm _ _
-    _ ≤ ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) :=
+    _ = ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ := mul_comm _ _
+    _ ≤ ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) :=
         mul_le_mul_of_nonneg_left hN3 hR0
 
 /-- The left line `Re s = −1/2 − n`, read off the right line by the functional equation: `1 − s = s̄ + (2n + 2)`. -/
 theorem famA_left {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) {s : ℂ}
     (hs : s.re = -1 / 2 - (n : ℝ)) :
-    ‖famA Q hShape s‖ ≤ famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n))
+    ‖famA Q hShape s‖ ≤ famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n))
       * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := by
   have h0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hs1 : s ≠ 1 := fun h => by
@@ -321,26 +324,26 @@ theorem famA_left {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q 
   have hGpos : 0 < ‖Complex.Gamma s‖ := norm_pos_iff.mpr hG
   have hXL : 0 ≤ famLam Q ^ (1 / 2 + (n : ℝ)) * famLam Q ^ (-(2 + 2 * (n : ℝ))) :=
     mul_nonneg hApos.le (Real.rpow_nonneg (famLam_pos Q).le _)
-  have hZ1 : ‖famZqFn Q hShape (1 - s)‖ ≤ (famR Q 1 : ℝ) + famTail Q (3 / 2 + n) :=
+  have hZ1 : ‖famZqFn Q hShape (1 - s)‖ ≤ (famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n) :=
     famZqFn_norm_le hShape hE.1 (1 - s) hre1.ge
-  have hZ : ‖famZqFn Q hShape s‖ ≤ famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n))
+  have hZ : ‖famZqFn Q hShape s‖ ≤ famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n))
       * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 2) := by
     refine le_of_mul_le_mul_left ?_ (mul_pos hApos hGpos)
     rw [hN]
     calc famLam Q ^ (1 / 2 + (n : ℝ)) * famLam Q ^ (-(2 + 2 * (n : ℝ))) * ‖Complex.Gamma (1 - s)‖
           * ‖famZqFn Q hShape (1 - s)‖
         ≤ famLam Q ^ (1 / 2 + (n : ℝ)) * famLam Q ^ (-(2 + 2 * (n : ℝ)))
-            * (‖s + (famShift n : ℂ)‖ ^ (2 * n + 2) * ‖Complex.Gamma s‖) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) :=
+            * (‖s + (famShift n : ℂ)‖ ^ (2 * n + 2) * ‖Complex.Gamma s‖) * ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n)) :=
           mul_le_mul (mul_le_mul_of_nonneg_left hGam hXL) hZ1 (norm_nonneg _)
             (mul_nonneg hXL (mul_nonneg (pow_nonneg (norm_nonneg _) _) (norm_nonneg _)))
       _ = famLam Q ^ (1 / 2 + (n : ℝ)) * ‖Complex.Gamma s‖ * (famLam Q ^ (-(2 + 2 * (n : ℝ)))
-            * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 2)) := by ring
+            * ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 2)) := by ring
   rw [famA_eq hShape hs1, norm_mul]
   calc ‖1 - s‖ * ‖famZqFn Q hShape s‖
-      ≤ ‖s + (famShift n : ℂ)‖ * (famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n))
+      ≤ ‖s + (famShift n : ℂ)‖ * (famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n))
           * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 2)) :=
         mul_le_mul (norm_one_sub_le_famShift n hs.ge) hZ (norm_nonneg _) (norm_nonneg _)
-    _ = famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n))
+    _ = famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n))
           * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := by ring
 
 /-! ### The strip -/
@@ -470,11 +473,11 @@ theorem famA_growth {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge 
         _ = 2 := by rw [hinv1, mul_one]
     rw [e]
     linarith [Real.pi_gt_three]
-  have hR0 : 0 ≤ (famR Q 1 : ℝ) + famTail Q (3 / 2 + n) := add_nonneg (Nat.cast_nonneg _) (famTail_nonneg Q _)
-  have hLR : 0 ≤ famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) :=
+  have hR0 : 0 ≤ (famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n) := add_nonneg (Nat.cast_nonneg _) (famTail_nonneg Q _)
+  have hLR : 0 ≤ famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n)) :=
     mul_nonneg (Real.rpow_nonneg (famLam_pos Q).le _) hR0
-  obtain ⟨M, hM⟩ : ∃ M : ℝ, M = (famR Q 1 : ℝ) + famTail Q (3 / 2 + n)
-      + famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) := ⟨_, rfl⟩
+  obtain ⟨M, hM⟩ : ∃ M : ℝ, M = (famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n)
+      + famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q (famLead Q) : ℝ) + famTail Q (3 / 2 + n)) := ⟨_, rfl⟩
   have hl : ∀ z : ℂ, z.re = -1 / 2 - (n : ℝ) →
       ‖famA Q hShape z / (z + (famShift n : ℂ)) ^ (2 * n + 3)‖ ≤ M := fun z hz => by
     rw [norm_div, norm_pow, div_le_iff₀ (hpos z hz.ge)]
