@@ -13,6 +13,8 @@ Phragmén–Lindelöf on the strip of width `2n + 2`, the order in the strip fro
 and from `Λ₀` bounded by its Mellin integral. At `n = 0` the shift is the control's `2` and the exponent its cube. Growth.lean's
 form-free gamma bounds are called as they stand; the control's entire function `aE` is not used. The definitions of Family.lean are used as
 they stand. Nothing here locates a zero or proves RH or GRH for any function.
+SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
+hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamBound
 import SIDEExplicitFormula.Schema.ZQ.Growth
@@ -28,15 +30,15 @@ namespace ZQFamily
 /-! ### The entire multiple -/
 
 /-- `(1 − s) Z(s)`, extended over the pole, from the pair of the form. -/
-def famA (Q : BinForm) (ha : Q.a = 1) (hb : Q.b = 1) (s : ℂ) : ℂ :=
-  famBase Q ^ s * ((Complex.Gamma s)⁻¹ * ((1 - s) * (famPair Q ha hb).Λ₀ s - 1) - (1 - s) * (Complex.Gamma (s + 1))⁻¹)
+def famA (Q : BinForm) (hShape : FamShape Q) (s : ℂ) : ℂ :=
+  famBase Q ^ s * ((Complex.Gamma s)⁻¹ * ((1 - s) * (famPair Q hShape).Λ₀ s - 1) - (1 - s) * (Complex.Gamma (s + 1))⁻¹)
 
-theorem famA_differentiable {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) : Differentiable ℂ (famA Q ha hb) := by
+theorem famA_differentiable {Q : BinForm} (hShape : FamShape Q) : Differentiable ℂ (famA Q hShape) := by
   intro s
   have h1 : DifferentiableAt ℂ (fun s : ℂ => famBase Q ^ s) s :=
     DifferentiableAt.const_cpow differentiableAt_id (Or.inl (famBase_ne Q))
   have h2 : DifferentiableAt ℂ (fun s : ℂ => (Complex.Gamma s)⁻¹) s := Complex.differentiable_one_div_Gamma s
-  have h3 : DifferentiableAt ℂ (famPair Q ha hb).Λ₀ s := (famPair Q ha hb).differentiable_Λ₀ s
+  have h3 : DifferentiableAt ℂ (famPair Q hShape).Λ₀ s := (famPair Q hShape).differentiable_Λ₀ s
   have h4 : DifferentiableAt ℂ (fun s : ℂ => 1 - s) s := by fun_prop
   have hd : Differentiable ℂ (fun s : ℂ => s + 1) := by fun_prop
   have h5 : DifferentiableAt ℂ (fun s : ℂ => (Complex.Gamma (s + 1))⁻¹) s :=
@@ -49,17 +51,17 @@ theorem famA_aux (B G H L u : ℂ) (hu : u ≠ 0) :
   have e : u * (B * (G * (L - 1 / u) - H)) = B * (G * (u * L - u * (1 / u)) - u * H) := by ring
   rw [e, mul_one_div_cancel hu]
 
-theorem famA_eq {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {s : ℂ} (hs : s ≠ 1) :
-    famA Q ha hb s = (1 - s) * famZqFn Q ha hb s := by
+theorem famA_eq {Q : BinForm} (hShape : FamShape Q) {s : ℂ} (hs : s ≠ 1) :
+    famA Q hShape s = (1 - s) * famZqFn Q hShape s := by
   unfold famA famZqFn
   exact famA_aux _ _ _ _ _ (sub_ne_zero.mpr hs.symm)
 
 /-- `Λ(s) = Λ(1 − s)` read through `famZqFn`, off the poles of the gamma factors. -/
-theorem famFE {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {z : ℂ} (h0 : z ≠ 0) (h1 : z ≠ 1)
+theorem famFE {Q : BinForm} (hShape : FamShape Q) {z : ℂ} (h0 : z ≠ 0) (h1 : z ≠ 1)
     (hG : Complex.Gamma z ≠ 0) (hG' : Complex.Gamma (1 - z) ≠ 0) :
-    famBase Q ^ (-z) * Complex.Gamma z * famZqFn Q ha hb z
-      = famBase Q ^ (-(1 - z)) * Complex.Gamma (1 - z) * famZqFn Q ha hb (1 - z) := by
-  rw [mul_famZqFn_eq ha hb h0 hG, mul_famZqFn_eq ha hb (sub_ne_zero.mpr h1.symm) hG', famPair_Lambda_one_sub ha hb]
+    famBase Q ^ (-z) * Complex.Gamma z * famZqFn Q hShape z
+      = famBase Q ^ (-(1 - z)) * Complex.Gamma (1 - z) * famZqFn Q hShape (1 - z) := by
+  rw [mul_famZqFn_eq hShape h0 hG, mul_famZqFn_eq hShape (sub_ne_zero.mpr h1.symm) hG', famPair_Lambda_one_sub hShape]
 
 /-! ### The base, `Λ₀` and the gamma function on a strip -/
 
@@ -77,19 +79,19 @@ theorem famBase_cpow_le (Q : BinForm) {p q : ℝ} {s : ℂ} (h1 : p ≤ s.re) (h
 
 /-- **`Λ₀` of the pair is bounded on vertical strips**: its Mellin integrand is dominated by the two edges', as Growth.lean's
 `Lam0_bounded` at the control. -/
-theorem famLam0_bounded {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (a b : ℝ) :
-    ∃ L : ℝ, ∀ s : ℂ, a ≤ s.re → s.re ≤ b → ‖(famPair Q ha hb).Λ₀ s‖ ≤ L := by
+theorem famLam0_bounded {Q : BinForm} (hShape : FamShape Q) (a b : ℝ) :
+    ∃ L : ℝ, ∀ s : ℂ, a ≤ s.re → s.re ≤ b → ‖(famPair Q hShape).Λ₀ s‖ ≤ L := by
   have hc : ∀ x : ℝ, MeasureTheory.IntegrableOn
-      (fun t : ℝ => (t : ℂ) ^ ((x : ℂ) - 1) • (famPair Q ha hb).f_modif t) (Set.Ioi 0) :=
-    fun x => ((famPair Q ha hb).isStrongFEPair_toStrongFEPair.hasMellin (x : ℂ)).1
+      (fun t : ℝ => (t : ℂ) ^ ((x : ℂ) - 1) • (famPair Q hShape).f_modif t) (Set.Ioi 0) :=
+    fun x => ((famPair Q hShape).isStrongFEPair_toStrongFEPair.hasMellin (x : ℂ)).1
   have hg : MeasureTheory.Integrable
-      (fun t : ℝ => ‖(t : ℂ) ^ ((a : ℂ) - 1) • (famPair Q ha hb).f_modif t‖
-        + ‖(t : ℂ) ^ ((b : ℂ) - 1) • (famPair Q ha hb).f_modif t‖)
+      (fun t : ℝ => ‖(t : ℂ) ^ ((a : ℂ) - 1) • (famPair Q hShape).f_modif t‖
+        + ‖(t : ℂ) ^ ((b : ℂ) - 1) • (famPair Q hShape).f_modif t‖)
       (MeasureTheory.volume.restrict (Set.Ioi 0)) :=
     (MeasureTheory.Integrable.norm (hc a)).add (MeasureTheory.Integrable.norm (hc b))
-  refine ⟨∫ t in Set.Ioi (0 : ℝ), (‖(t : ℂ) ^ ((a : ℂ) - 1) • (famPair Q ha hb).f_modif t‖
-    + ‖(t : ℂ) ^ ((b : ℂ) - 1) • (famPair Q ha hb).f_modif t‖), fun s ha' hb' => ?_⟩
-  show ‖∫ t in Set.Ioi (0 : ℝ), (t : ℂ) ^ (s - 1) • (famPair Q ha hb).f_modif t‖ ≤ _
+  refine ⟨∫ t in Set.Ioi (0 : ℝ), (‖(t : ℂ) ^ ((a : ℂ) - 1) • (famPair Q hShape).f_modif t‖
+    + ‖(t : ℂ) ^ ((b : ℂ) - 1) • (famPair Q hShape).f_modif t‖), fun s ha' hb' => ?_⟩
+  show ‖∫ t in Set.Ioi (0 : ℝ), (t : ℂ) ^ (s - 1) • (famPair Q hShape).f_modif t‖ ≤ _
   refine MeasureTheory.norm_integral_le_of_norm_le hg ?_
   filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with t ht
   have ht0 : (0 : ℝ) < t := ht
@@ -102,10 +104,10 @@ theorem famLam0_bounded {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (a b : ℝ) 
         (le_add_of_nonneg_left (Real.rpow_nonneg ht0.le _))
     · exact (Real.rpow_le_rpow_of_exponent_ge ht0 h (by linarith)).trans
         (le_add_of_nonneg_right (Real.rpow_nonneg ht0.le _))
-  calc t ^ (s.re - 1) * ‖(famPair Q ha hb).f_modif t‖
-      ≤ (t ^ (a - 1) + t ^ (b - 1)) * ‖(famPair Q ha hb).f_modif t‖ :=
+  calc t ^ (s.re - 1) * ‖(famPair Q hShape).f_modif t‖
+      ≤ (t ^ (a - 1) + t ^ (b - 1)) * ‖(famPair Q hShape).f_modif t‖ :=
         mul_le_mul_of_nonneg_right hr (norm_nonneg _)
-    _ = t ^ (a - 1) * ‖(famPair Q ha hb).f_modif t‖ + t ^ (b - 1) * ‖(famPair Q ha hb).f_modif t‖ := add_mul _ _ _
+    _ = t ^ (a - 1) * ‖(famPair Q hShape).f_modif t‖ + t ^ (b - 1) * ‖(famPair Q hShape).f_modif t‖ := add_mul _ _ _
 
 /-- The real gamma function is bounded on `[1/2, B]`. -/
 theorem famGamma_Icc_bound (B : ℝ) (hB : 1 ≤ B) :
@@ -237,9 +239,9 @@ theorem norm_add_nat_le_famShift (n : ℕ) {s : ℂ} (h : s.re = -1 / 2 - (n : �
 /-! ### The two edges -/
 
 /-- The right line: `|famA(s)| ≤ (r(1) + tail(E)) |s + 2n + 2|^{2n+3}` on `Re s ≥ E = 3/2 + n`. -/
-theorem famA_right {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) {s : ℂ}
+theorem famA_right {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) {s : ℂ}
     (hs : 3 / 2 + (n : ℝ) ≤ s.re) :
-    ‖famA Q ha hb s‖ ≤ ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := by
+    ‖famA Q hShape s‖ ≤ ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := by
   have h0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hs1 : s ≠ 1 := fun h => by
     rw [h, Complex.one_re] at hs
@@ -248,17 +250,17 @@ theorem famA_right {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : F
   have hN1 := one_le_norm_famShift n h1
   have hN3 : ‖s + (famShift n : ℂ)‖ ≤ ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := le_self_pow₀ hN1 (by omega)
   have hR0 : 0 ≤ (famR Q 1 : ℝ) + famTail Q (3 / 2 + n) := add_nonneg (Nat.cast_nonneg _) (famTail_nonneg Q _)
-  rw [famA_eq ha hb hs1, norm_mul]
-  calc ‖1 - s‖ * ‖famZqFn Q ha hb s‖ ≤ ‖s + (famShift n : ℂ)‖ * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) :=
-        mul_le_mul (norm_one_sub_le_famShift n h1) (famZqFn_norm_le ha hb hE.1 s hs) (norm_nonneg _) (norm_nonneg _)
+  rw [famA_eq hShape hs1, norm_mul]
+  calc ‖1 - s‖ * ‖famZqFn Q hShape s‖ ≤ ‖s + (famShift n : ℂ)‖ * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) :=
+        mul_le_mul (norm_one_sub_le_famShift n h1) (famZqFn_norm_le hShape hE.1 s hs) (norm_nonneg _) (norm_nonneg _)
     _ = ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ := mul_comm _ _
     _ ≤ ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) :=
         mul_le_mul_of_nonneg_left hN3 hR0
 
 /-- The left line `Re s = −1/2 − n`, read off the right line by the functional equation: `1 − s = s̄ + (2n + 2)`. -/
-theorem famA_left {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) {s : ℂ}
+theorem famA_left {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) {s : ℂ}
     (hs : s.re = -1 / 2 - (n : ℝ)) :
-    ‖famA Q ha hb s‖ ≤ famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n))
+    ‖famA Q hShape s‖ ≤ famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n))
       * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := by
   have h0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hs1 : s ≠ 1 := fun h => by
@@ -280,7 +282,7 @@ theorem famA_left {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : Fa
   have hG' : Complex.Gamma (1 - s) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by
     rw [hre1]
     linarith)
-  have hfe := famFE ha hb hs0 hs1 hG hG'
+  have hfe := famFE hShape hs0 hs1 hG hG'
   have hc : 1 - s = conj s + ((2 * n + 2 : ℕ) : ℂ) := by
     apply Complex.ext
     · rw [Complex.sub_re, Complex.one_re, Complex.add_re, Complex.conj_re, Complex.natCast_re, hs]
@@ -319,22 +321,22 @@ theorem famA_left {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : Fa
   have hGpos : 0 < ‖Complex.Gamma s‖ := norm_pos_iff.mpr hG
   have hXL : 0 ≤ famLam Q ^ (1 / 2 + (n : ℝ)) * famLam Q ^ (-(2 + 2 * (n : ℝ))) :=
     mul_nonneg hApos.le (Real.rpow_nonneg (famLam_pos Q).le _)
-  have hZ1 : ‖famZqFn Q ha hb (1 - s)‖ ≤ (famR Q 1 : ℝ) + famTail Q (3 / 2 + n) :=
-    famZqFn_norm_le ha hb hE.1 (1 - s) hre1.ge
-  have hZ : ‖famZqFn Q ha hb s‖ ≤ famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n))
+  have hZ1 : ‖famZqFn Q hShape (1 - s)‖ ≤ (famR Q 1 : ℝ) + famTail Q (3 / 2 + n) :=
+    famZqFn_norm_le hShape hE.1 (1 - s) hre1.ge
+  have hZ : ‖famZqFn Q hShape s‖ ≤ famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n))
       * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 2) := by
     refine le_of_mul_le_mul_left ?_ (mul_pos hApos hGpos)
     rw [hN]
     calc famLam Q ^ (1 / 2 + (n : ℝ)) * famLam Q ^ (-(2 + 2 * (n : ℝ))) * ‖Complex.Gamma (1 - s)‖
-          * ‖famZqFn Q ha hb (1 - s)‖
+          * ‖famZqFn Q hShape (1 - s)‖
         ≤ famLam Q ^ (1 / 2 + (n : ℝ)) * famLam Q ^ (-(2 + 2 * (n : ℝ)))
             * (‖s + (famShift n : ℂ)‖ ^ (2 * n + 2) * ‖Complex.Gamma s‖) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) :=
           mul_le_mul (mul_le_mul_of_nonneg_left hGam hXL) hZ1 (norm_nonneg _)
             (mul_nonneg hXL (mul_nonneg (pow_nonneg (norm_nonneg _) _) (norm_nonneg _)))
       _ = famLam Q ^ (1 / 2 + (n : ℝ)) * ‖Complex.Gamma s‖ * (famLam Q ^ (-(2 + 2 * (n : ℝ)))
             * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 2)) := by ring
-  rw [famA_eq ha hb hs1, norm_mul]
-  calc ‖1 - s‖ * ‖famZqFn Q ha hb s‖
+  rw [famA_eq hShape hs1, norm_mul]
+  calc ‖1 - s‖ * ‖famZqFn Q hShape s‖
       ≤ ‖s + (famShift n : ℂ)‖ * (famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n))
           * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 2)) :=
         mul_le_mul (norm_one_sub_le_famShift n hs.ge) hZ (norm_nonneg _) (norm_nonneg _)
@@ -344,12 +346,12 @@ theorem famA_left {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : Fa
 /-! ### The strip -/
 
 /-- `famA` on the strip `−1/2 − n ≤ Re s ≤ 3/2 + n`, off the real axis: `exp(π|t|)` times a polynomial. -/
-theorem famA_strip_bound {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ,
+theorem famA_strip_bound {Q : BinForm} (hShape : FamShape Q) (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ,
     -1 / 2 - (n : ℝ) ≤ s.re → s.re ≤ 3 / 2 + (n : ℝ) → 1 ≤ |s.im| →
-    ‖famA Q ha hb s‖ ≤ C * Real.exp (Real.pi * |s.im|) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := by
+    ‖famA Q hShape s‖ ≤ C * Real.exp (Real.pi * |s.im|) * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := by
   have h0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   obtain ⟨K, hK0, hK⟩ := famInvGamma_strip n
-  obtain ⟨L, hL⟩ := famLam0_bounded ha hb (-1 / 2 - (n : ℝ)) (3 / 2 + (n : ℝ))
+  obtain ⟨L, hL⟩ := famLam0_bounded hShape (-1 / 2 - (n : ℝ)) (3 / 2 + (n : ℝ))
   have hL0 : 0 ≤ L := (norm_nonneg _).trans
     (hL 1 (by rw [Complex.one_re]; linarith) (by rw [Complex.one_re]; linarith))
   have hq0 : 0 ≤ famLam Q ^ (-1 / 2 - (n : ℝ)) + famLam Q ^ (3 / 2 + (n : ℝ)) :=
@@ -367,11 +369,11 @@ theorem famA_strip_bound {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) :
   have hN1 := one_le_norm_famShift n h1
   have hN0 : 0 ≤ ‖s + (famShift n : ℂ)‖ := norm_nonneg _
   have hone := norm_one_sub_le_famShift n h1
-  have e : famA Q ha hb s = famBase Q ^ s * ((Complex.Gamma s)⁻¹ * ((1 - s) * (famPair Q ha hb).Λ₀ s - 1)
+  have e : famA Q hShape s = famBase Q ^ s * ((Complex.Gamma s)⁻¹ * ((1 - s) * (famPair Q hShape).Λ₀ s - 1)
       - (1 - s) * (s⁻¹ * (Complex.Gamma s)⁻¹)) := by
     unfold famA
     rw [Complex.Gamma_add_one s hs0, mul_inv]
-  have hb1 : ‖(1 - s) * (famPair Q ha hb).Λ₀ s - 1‖ ≤ ‖s + (famShift n : ℂ)‖ * L + 1 := (norm_sub_le _ _).trans (by
+  have hb1 : ‖(1 - s) * (famPair Q hShape).Λ₀ s - 1‖ ≤ ‖s + (famShift n : ℂ)‖ * L + 1 := (norm_sub_le _ _).trans (by
     rw [norm_mul, norm_one]
     exact add_le_add (mul_le_mul hone (hL s h1 h2) (norm_nonneg _) hN0) le_rfl)
   have hinv : ‖s‖⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hn
@@ -379,9 +381,9 @@ theorem famA_strip_bound {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) :
     rw [norm_mul, norm_mul, norm_inv]
     exact mul_le_mul hone (mul_le_mul_of_nonneg_right hinv (norm_nonneg _))
       (mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) (norm_nonneg _)) hN0
-  have hbd : ‖(Complex.Gamma s)⁻¹ * ((1 - s) * (famPair Q ha hb).Λ₀ s - 1) - (1 - s) * (s⁻¹ * (Complex.Gamma s)⁻¹)‖
+  have hbd : ‖(Complex.Gamma s)⁻¹ * ((1 - s) * (famPair Q hShape).Λ₀ s - 1) - (1 - s) * (s⁻¹ * (Complex.Gamma s)⁻¹)‖
       ≤ ‖(Complex.Gamma s)⁻¹‖ * (‖s + (famShift n : ℂ)‖ * (L + 2)) := by
-    calc _ ≤ ‖(Complex.Gamma s)⁻¹ * ((1 - s) * (famPair Q ha hb).Λ₀ s - 1)‖
+    calc _ ≤ ‖(Complex.Gamma s)⁻¹ * ((1 - s) * (famPair Q hShape).Λ₀ s - 1)‖
           + ‖(1 - s) * (s⁻¹ * (Complex.Gamma s)⁻¹)‖ := norm_sub_le _ _
       _ ≤ ‖(Complex.Gamma s)⁻¹‖ * (‖s + (famShift n : ℂ)‖ * L + 1)
           + ‖s + (famShift n : ℂ)‖ * (1 * ‖(Complex.Gamma s)⁻¹‖) :=
@@ -410,10 +412,10 @@ theorem famA_strip_bound {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) :
 /-- **THE GROWTH BOUND AT AN EDGE `3/2 + n`**: `|famA(s)| ≤ M |s + 2n + 2|^{2n+3}` on `Re s ≥ −1/2 − n`, by Phragmén–Lindelöf between
 the two edges for `famA(s)/(s + 2n + 2)^{2n+3}` on the strip of width `2n + 2`, whose a-priori order `exp(π|t|)` is below the
 `exp(exp(|t|/(n + 1)))` the strip allows, `1/(n + 1) < π/(2n + 2)`. -/
-theorem famA_growth {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
+theorem famA_growth {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ s : ℂ, -1 / 2 - (n : ℝ) ≤ s.re →
-      ‖famA Q ha hb s‖ ≤ M * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := by
-  obtain ⟨C, hC0, hC⟩ := famA_strip_bound ha hb n
+      ‖famA Q hShape s‖ ≤ M * ‖s + (famShift n : ℂ)‖ ^ (2 * n + 3) := by
+  obtain ⟨C, hC0, hC⟩ := famA_strip_bound hShape n
   have h0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by linarith
   have hpos : ∀ z : ℂ, -1 / 2 - (n : ℝ) ≤ z.re → 0 < ‖z + (famShift n : ℂ)‖ ^ (2 * n + 3) := fun z hz =>
@@ -422,24 +424,24 @@ theorem famA_growth {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : 
     have h1 := one_le_norm_famShift n hz
     rw [h, norm_zero] at h1
     linarith
-  have hd : DifferentiableOn ℂ (fun z : ℂ => famA Q ha hb z / (z + (famShift n : ℂ)) ^ (2 * n + 3))
+  have hd : DifferentiableOn ℂ (fun z : ℂ => famA Q hShape z / (z + (famShift n : ℂ)) ^ (2 * n + 3))
       {z : ℂ | -1 / 2 - (n : ℝ) ≤ z.re} := by
     intro z hz
     have h2 : DifferentiableAt ℂ (fun z : ℂ => (z + (famShift n : ℂ)) ^ (2 * n + 3)) z := by fun_prop
-    have h3 : DifferentiableAt ℂ (fun z : ℂ => famA Q ha hb z / (z + (famShift n : ℂ)) ^ (2 * n + 3)) z :=
-      DifferentiableAt.div (famA_differentiable ha hb z) h2 (pow_ne_zero _ (hne z hz))
+    have h3 : DifferentiableAt ℂ (fun z : ℂ => famA Q hShape z / (z + (famShift n : ℂ)) ^ (2 * n + 3)) z :=
+      DifferentiableAt.div (famA_differentiable hShape z) h2 (pow_ne_zero _ (hne z hz))
     exact h3.differentiableWithinAt
   have hcl : closure (Complex.re ⁻¹' Set.Ioo (-1 / 2 - (n : ℝ)) (3 / 2 + (n : ℝ)))
       ⊆ {z : ℂ | -1 / 2 - (n : ℝ) ≤ z.re} :=
     closure_minimal (fun z hz => hz.1.le) (isClosed_le continuous_const Complex.continuous_re)
-  have hfd : DiffContOnCl ℂ (fun z : ℂ => famA Q ha hb z / (z + (famShift n : ℂ)) ^ (2 * n + 3))
+  have hfd : DiffContOnCl ℂ (fun z : ℂ => famA Q hShape z / (z + (famShift n : ℂ)) ^ (2 * n + 3))
       (Complex.re ⁻¹' Set.Ioo (-1 / 2 - (n : ℝ)) (3 / 2 + (n : ℝ))) :=
     (hd.mono hcl).diffContOnCl
   have hinv1 : ((n : ℝ) + 1) * (1 / ((n : ℝ) + 1)) = 1 := mul_one_div_cancel hn1.ne'
   have hO : Asymptotics.IsBigO
       (Filter.comap (_root_.abs ∘ Complex.im) Filter.atTop
         ⊓ Filter.principal (Complex.re ⁻¹' Set.Ioo (-1 / 2 - (n : ℝ)) (3 / 2 + (n : ℝ))))
-      (fun z : ℂ => famA Q ha hb z / (z + (famShift n : ℂ)) ^ (2 * n + 3))
+      (fun z : ℂ => famA Q hShape z / (z + (famShift n : ℂ)) ^ (2 * n + 3))
       (fun z : ℂ => Real.exp (Real.pi * ((n : ℝ) + 1) * Real.exp (1 / ((n : ℝ) + 1) * |z.im|))) := by
     refine Asymptotics.IsBigO.of_bound C (Filter.eventually_inf_principal.mpr ?_)
     have h1 : ∀ᶠ z in Filter.comap (_root_.abs ∘ Complex.im) Filter.atTop, (1 : ℝ) ≤ (_root_.abs ∘ Complex.im) z :=
@@ -474,36 +476,36 @@ theorem famA_growth {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : 
   obtain ⟨M, hM⟩ : ∃ M : ℝ, M = (famR Q 1 : ℝ) + famTail Q (3 / 2 + n)
       + famLam Q ^ (-(2 + 2 * (n : ℝ))) * ((famR Q 1 : ℝ) + famTail Q (3 / 2 + n)) := ⟨_, rfl⟩
   have hl : ∀ z : ℂ, z.re = -1 / 2 - (n : ℝ) →
-      ‖famA Q ha hb z / (z + (famShift n : ℂ)) ^ (2 * n + 3)‖ ≤ M := fun z hz => by
+      ‖famA Q hShape z / (z + (famShift n : ℂ)) ^ (2 * n + 3)‖ ≤ M := fun z hz => by
     rw [norm_div, norm_pow, div_le_iff₀ (hpos z hz.ge)]
-    refine (famA_left ha hb n hE hz).trans (mul_le_mul_of_nonneg_right ?_ (hpos z hz.ge).le)
+    refine (famA_left hShape n hE hz).trans (mul_le_mul_of_nonneg_right ?_ (hpos z hz.ge).le)
     linarith
   have hr : ∀ z : ℂ, z.re = 3 / 2 + (n : ℝ) →
-      ‖famA Q ha hb z / (z + (famShift n : ℂ)) ^ (2 * n + 3)‖ ≤ M := fun z hz => by
+      ‖famA Q hShape z / (z + (famShift n : ℂ)) ^ (2 * n + 3)‖ ≤ M := fun z hz => by
     have hz1 : -1 / 2 - (n : ℝ) ≤ z.re := by linarith
     rw [norm_div, norm_pow, div_le_iff₀ (hpos z hz1)]
-    refine (famA_right ha hb n hE hz.ge).trans (mul_le_mul_of_nonneg_right ?_ (hpos z hz1).le)
+    refine (famA_right hShape n hE hz.ge).trans (mul_le_mul_of_nonneg_right ?_ (hpos z hz1).le)
     linarith
   refine ⟨M, by linarith, fun s hs => ?_⟩
   rcases le_total s.re (3 / 2 + (n : ℝ)) with h | h
   · have h2 := PhragmenLindelof.vertical_strip (a := -1 / 2 - (n : ℝ)) (b := 3 / 2 + (n : ℝ)) (C := M)
-      (f := fun z : ℂ => famA Q ha hb z / (z + (famShift n : ℂ)) ^ (2 * n + 3)) hfd
+      (f := fun z : ℂ => famA Q hShape z / (z + (famShift n : ℂ)) ^ (2 * n + 3)) hfd
       ⟨1 / ((n : ℝ) + 1), hc1, Real.pi * ((n : ℝ) + 1), hO⟩ hl hr hs h
-    have h3 : ‖famA Q ha hb s / (s + (famShift n : ℂ)) ^ (2 * n + 3)‖ ≤ M := h2
+    have h3 : ‖famA Q hShape s / (s + (famShift n : ℂ)) ^ (2 * n + 3)‖ ≤ M := h2
     rwa [norm_div, norm_pow, div_le_iff₀ (hpos s hs)] at h3
-  · refine (famA_right ha hb n hE h).trans (mul_le_mul_of_nonneg_right ?_ (hpos s hs).le)
+  · refine (famA_right hShape n hE h).trans (mul_le_mul_of_nonneg_right ?_ (hpos s hs).le)
     linarith
 
 /-- **[T](4), THE GROWTH BOUND FOR EVERY FORM**: an entire function equal to `(1 − s) Z(s)` off `1`; an edge `3/2 + n` exists; and at
 every such edge `|A(s)| ≤ M |s + a|^N` on `Re s ≥ 1 − E`, with `a = 2n + 2` and `N = 2n + 3`. -/
-theorem exists_famGrowth : (Q : BinForm) → (ha : Q.a = 1) → (hb : Q.b = 1) → ∃ A : ℂ → ℂ, Differentiable ℂ A ∧
-    (∀ s : ℂ, s ≠ 1 → A s = (1 - s) * famZqFn Q ha hb s) ∧ (∃ n : ℕ, FamEdge Q (3 / 2 + n)) ∧
+theorem exists_famGrowth : (Q : BinForm) → (hShape : FamShape Q) → ∃ A : ℂ → ℂ, Differentiable ℂ A ∧
+    (∀ s : ℂ, s ≠ 1 → A s = (1 - s) * famZqFn Q hShape s) ∧ (∃ n : ℕ, FamEdge Q (3 / 2 + n)) ∧
     ∀ n : ℕ, FamEdge Q (3 / 2 + n) → ∃ M : ℝ, ∃ a : ℝ, ∃ N : ℕ, 0 ≤ M ∧
       ∀ s : ℂ, 1 - (3 / 2 + (n : ℝ)) ≤ s.re → ‖A s‖ ≤ M * ‖s + (a : ℂ)‖ ^ N := by
-  intro Q ha hb
-  refine ⟨famA Q ha hb, famA_differentiable ha hb, fun s hs => famA_eq ha hb hs, exists_famEdge_nat ha hb,
+  intro Q hShape
+  refine ⟨famA Q hShape, famA_differentiable hShape, fun s hs => famA_eq hShape hs, exists_famEdge_nat hShape,
     fun n hE => ?_⟩
-  obtain ⟨M, hM0, hM⟩ := famA_growth ha hb n hE
+  obtain ⟨M, hM0, hM⟩ := famA_growth hShape n hE
   refine ⟨M, famShift n, 2 * n + 3, hM0, fun s hs => hM s ?_⟩
   linarith
 

@@ -9,6 +9,8 @@ parameter. The count at 1 is not zero, `famR Q 1 ≥ 1`, since `Q(1, 0) = 1` (`f
 `∑ famR Q n / n^x` there, each of whose terms is at least `0` and whose term at `n = 1` is at least `1`, so it is not zero
 (`famContinuation_ne_zero_of_real_one_lt`); in particular the function of FamCont.lean (`famZqFn_ne_zero_of_real_one_lt`). Of the
 logarithmic derivative's module nothing is used. Nothing here locates a zero or proves RH or GRH for any function.
+SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
+hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamCont
 
@@ -19,15 +21,11 @@ namespace Schema
 namespace ZQFamily
 
 /-- **The count at 1 is not zero**: `(1, 0)` is a pair with `Q = 1`. -/
-theorem famR_one_pos {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) : 1 ≤ famR Q 1 := by
-  rw [famR_eq_card ha hb one_ne_zero]
-  have hmem : ((1 : ℤ), (0 : ℤ)) ∈ famBoxF Q 1 := by
-    norm_num [famBoxF, fam_eval ha hb]
-  have h : 0 < (famBoxF Q 1).card := Finset.card_pos.mpr ⟨_, hmem⟩
-  omega
+theorem famR_one_pos {Q : BinForm} (hShape : FamShape Q) : 1 ≤ famR Q 1 :=
+  hShape.famR_one_pos
 
 /-- **No zero on the real axis beyond `1`**, for any function with `FamContinuation Q`. -/
-theorem famContinuation_ne_zero_of_real_one_lt {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {zq : ℂ → ℂ}
+theorem famContinuation_ne_zero_of_real_one_lt {Q : BinForm} (hShape : FamShape Q) {zq : ℂ → ℂ}
     (hzq : FamContinuation Q zq) (x : ℝ) (hx : 1 < x) : zq (x : ℂ) ≠ 0 := by
   have hs1 : 1 < ((x : ℂ)).re := by
     rw [Complex.ofReal_re]
@@ -49,17 +47,17 @@ theorem famContinuation_ne_zero_of_real_one_lt {Q : BinForm} (ha : Q.a = 1) (hb 
     div_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg n) x)
   have h1 : (1 : ℝ) ≤ (famR Q 1 : ℝ) / ((1 : ℕ) : ℝ) ^ x := by
     rw [Nat.cast_one, Real.one_rpow, div_one]
-    exact_mod_cast famR_one_pos ha hb
+    exact_mod_cast famR_one_pos hShape
   have hge : (1 : ℝ) ≤ ∑' n : ℕ, (famR Q n : ℝ) / (n : ℝ) ^ x :=
-    h1.trans ((famR_term_summable ha hb hx).le_tsum 1 (fun j _ => hnn j))
+    h1.trans ((hShape.famR_term_summable hx).le_tsum 1 (fun j _ => hnn j))
   have hpos : (0 : ℝ) < ∑' n : ℕ, (famR Q n : ℝ) / (n : ℝ) ^ x := by linarith
   rw [h4, hsum]
   exact Complex.ofReal_ne_zero.mpr hpos.ne'
 
 /-- **No zero of the family's function on the real axis beyond `1`** ([T](4)): `famZqFn Q x ≠ 0` for real `x > 1`. -/
-theorem famZqFn_ne_zero_of_real_one_lt {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (x : ℝ) (hx : 1 < x) :
-    famZqFn Q ha hb (x : ℂ) ≠ 0 :=
-  famContinuation_ne_zero_of_real_one_lt ha hb (famZqFn_continuation ha hb) x hx
+theorem famZqFn_ne_zero_of_real_one_lt {Q : BinForm} (hShape : FamShape Q) (x : ℝ) (hx : 1 < x) :
+    famZqFn Q hShape (x : ℂ) ≠ 0 :=
+  famContinuation_ne_zero_of_real_one_lt hShape (famZqFn_continuation hShape) x hx
 
 end ZQFamily
 end Schema

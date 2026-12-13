@@ -15,6 +15,8 @@ FamGrowth.lean holds, `|famA(s)| ≤ M |s + 2n + 2|^{2n+3}` with `|s + 2n + 2| �
 `famA` that the outer disc can hold, are counted by Jensen's bound with the rest and leave it a bound from above. [T](4), THE ACT'S ONE
 TARGET STATEMENT, `exists_famCount`: for every form with `a = b = 1` a function and a configuration with the continuation, the zeros and
 the count. The definitions of Family.lean are used as they stand. Nothing here locates a zero or proves RH or GRH for any function.
+SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
+hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamZeros
 import Zeta23.FromPNTPlus.StrongPNTPrefix
@@ -89,51 +91,51 @@ theorem fam_N_le_two_mul_half (Z : FamConfig) (T₁ T₂ : ℝ) :
 /-! ### Orders ([T](6)(ix)) -/
 
 /-- Off `1`, `famA` and the family's function have one order (Count.lean :86 with `famA_eq` of FamGrowth.lean :52). -/
-theorem famA_order_eq {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {ρ : ℂ} (h1 : ρ ≠ 1) :
-    analyticOrderAt (famA Q ha hb) ρ = analyticOrderAt (famZqFn Q ha hb) ρ := by
+theorem famA_order_eq {Q : BinForm} (hShape : FamShape Q) {ρ : ℂ} (h1 : ρ ≠ 1) :
+    analyticOrderAt (famA Q hShape) ρ = analyticOrderAt (famZqFn Q hShape) ρ := by
   have hA : AnalyticAt ℂ (fun s : ℂ => 1 - s) ρ := by fun_prop
-  have hZ := famZq_analyticAt ha hb h1
-  have hev : famA Q ha hb =ᶠ[𝓝 ρ] (fun s : ℂ => 1 - s) * famZqFn Q ha hb := by
+  have hZ := famZq_analyticAt hShape h1
+  have hev : famA Q hShape =ᶠ[𝓝 ρ] (fun s : ℂ => 1 - s) * famZqFn Q hShape := by
     filter_upwards [isOpen_ne.mem_nhds h1] with s hs
-    exact famA_eq ha hb hs
+    exact famA_eq hShape hs
   rw [analyticOrderAt_congr hev, analyticOrderAt_mul hA hZ]
   have h0 : analyticOrderAt (fun s : ℂ => 1 - s) ρ = 0 :=
     hA.analyticOrderAt_eq_zero.mpr (sub_ne_zero.mpr h1.symm)
   rw [h0, zero_add]
 
-theorem famA_orderNat_eq {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {ρ : ℂ} (h1 : ρ ≠ 1) :
-    analyticOrderNatAt (famA Q ha hb) ρ = analyticOrderNatAt (famZqFn Q ha hb) ρ := by
+theorem famA_orderNat_eq {Q : BinForm} (hShape : FamShape Q) {ρ : ℂ} (h1 : ρ ≠ 1) :
+    analyticOrderNatAt (famA Q hShape) ρ = analyticOrderNatAt (famZqFn Q hShape) ρ := by
   unfold analyticOrderNatAt
-  rw [famA_order_eq ha hb h1]
+  rw [famA_order_eq hShape h1]
 
 /-- The rescaled function `g(z) := famA(c₀ + κ z) · u`. -/
-def famG (Q : BinForm) (ha : Q.a = 1) (hb : Q.b = 1) (c₀ κ u z : ℂ) : ℂ := famA Q ha hb (c₀ + κ * z) * u
+def famG (Q : BinForm) (hShape : FamShape Q) (c₀ κ u z : ℂ) : ℂ := famA Q hShape (c₀ + κ * z) * u
 
-theorem famComp_affine {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (c₀ κ z : ℂ) :
-    AnalyticAt ℂ (fun z : ℂ => famA Q ha hb (c₀ + κ * z)) z := by
-  have hL : AnalyticAt ℂ (famA Q ha hb) (c₀ + κ * z) := (famA_differentiable ha hb).analyticAt _
+theorem famComp_affine {Q : BinForm} (hShape : FamShape Q) (c₀ κ z : ℂ) :
+    AnalyticAt ℂ (fun z : ℂ => famA Q hShape (c₀ + κ * z)) z := by
+  have hL : AnalyticAt ℂ (famA Q hShape) (c₀ + κ * z) := (famA_differentiable hShape).analyticAt _
   have haff : AnalyticAt ℂ (fun z : ℂ => c₀ + κ * z) z := by fun_prop
   exact hL.comp_of_eq haff rfl
 
-theorem famG_analyticAt {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (c₀ κ u z : ℂ) :
-    AnalyticAt ℂ (famG Q ha hb c₀ κ u) z :=
-  (famComp_affine ha hb c₀ κ z).mul analyticAt_const
+theorem famG_analyticAt {Q : BinForm} (hShape : FamShape Q) (c₀ κ u z : ℂ) :
+    AnalyticAt ℂ (famG Q hShape c₀ κ u) z :=
+  (famComp_affine hShape c₀ κ z).mul analyticAt_const
 
 /-- Order transport: the order of `g` at `w` is the order of `famA` at `c₀ + κ w`. -/
-theorem analyticOrderNatAt_famG {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {c₀ κ u w : ℂ} (hκ : κ ≠ 0) (hu : u ≠ 0) :
-    analyticOrderNatAt (famG Q ha hb c₀ κ u) w = analyticOrderNatAt (famA Q ha hb) (c₀ + κ * w) := by
+theorem analyticOrderNatAt_famG {Q : BinForm} (hShape : FamShape Q) {c₀ κ u w : ℂ} (hκ : κ ≠ 0) (hu : u ≠ 0) :
+    analyticOrderNatAt (famG Q hShape c₀ κ u) w = analyticOrderNatAt (famA Q hShape) (c₀ + κ * w) := by
   unfold analyticOrderNatAt famG
   congr 1
   have haff : AnalyticAt ℂ (fun z : ℂ => c₀ + κ * z) w := by fun_prop
-  have hcomp : AnalyticAt ℂ (fun z => famA Q ha hb (c₀ + κ * z)) w := famComp_affine ha hb c₀ κ w
-  have hmul : (fun z ↦ famA Q ha hb (c₀ + κ * z) * u) = (fun z => famA Q ha hb (c₀ + κ * z)) * fun _ => u := rfl
+  have hcomp : AnalyticAt ℂ (fun z => famA Q hShape (c₀ + κ * z)) w := famComp_affine hShape c₀ κ w
+  have hmul : (fun z ↦ famA Q hShape (c₀ + κ * z) * u) = (fun z => famA Q hShape (c₀ + κ * z)) * fun _ => u := rfl
   rw [hmul, analyticOrderAt_mul hcomp analyticAt_const]
   have hconst : analyticOrderAt (fun _ : ℂ => u) w = 0 :=
     (analyticAt_const).analyticOrderAt_eq_zero.mpr hu
   rw [hconst, add_zero]
   have hderiv : deriv (fun z : ℂ => c₀ + κ * z) w ≠ 0 := by
     rw [deriv_const_add, deriv_const_mul _ differentiableAt_id, deriv_id'']; simpa using hκ
-  have := analyticOrderAt_comp_of_deriv_ne_zero (f := famA Q ha hb) haff hderiv
+  have := analyticOrderAt_comp_of_deriv_ne_zero (f := famA Q hShape) haff hderiv
   simpa [Function.comp_def] using this
 
 /-! ### The disc ([T](6)(v) to (vii)) -/
@@ -157,19 +159,19 @@ theorem famKappa_im (r : ℝ) (z : ℂ) : ((r : ℂ) * z).im = r * z.im := by
   ring
 
 /-- **The lower bound at the centre** ([T](6)(vi)): `|famA c| ≥ (E − 1)(r(1) − tail(E))` on the line `Re c = E` of an edge. -/
-theorem famA_lower {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {E : ℝ} (hE : FamEdge Q E) {c : ℂ} (hc : c.re = E) :
-    (E - 1) * ((famR Q 1 : ℝ) - famTail Q E) ≤ ‖famA Q ha hb c‖ := by
+theorem famA_lower {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E) {c : ℂ} (hc : c.re = E) :
+    (E - 1) * ((famR Q 1 : ℝ) - famTail Q E) ≤ ‖famA Q hShape c‖ := by
   have hc1 : c ≠ 1 := fun h => by
     rw [h, Complex.one_re] at hc
     linarith [hE.1]
-  have hZ := (famZqFn_halfPlane ha hb hE c hc.ge).2.2.1
-  have hT := (famZqFn_halfPlane ha hb hE c hc.ge).2.1
+  have hZ := (famZqFn_halfPlane hShape hE c hc.ge).2.2.1
+  have hT := (famZqFn_halfPlane hShape hE c hc.ge).2.1
   have hrez : (1 - c).re = 1 - E := by rw [Complex.sub_re, Complex.one_re, hc]
   have h5 : E - 1 ≤ ‖1 - c‖ := by
     have h := Complex.abs_re_le_norm (1 - c)
     rw [hrez, abs_of_neg (by linarith [hE.1])] at h
     linarith
-  rw [famA_eq ha hb hc1, norm_mul]
+  rw [famA_eq hShape hc1, norm_mul]
   exact mul_le_mul h5 hZ hT.le (norm_nonneg _)
 
 /-- Zeros with `Re ρ ≥ 1/2` in the window `(t, t+1]` of a configuration, with multiplicity, as a real number. -/
@@ -178,9 +180,9 @@ def famHalf (Z : FamConfig) (t : ℝ) : ℝ :=
 
 set_option maxHeartbeats 1600000 in
 /-- **THE DISC** at an edge `3/2 + n`: the `Re ρ ≥ 1/2` half-window count is `≪ log(|t| + 3)` at every `t`. -/
-theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
-    ∃ A₁ : ℝ, ∀ t : ℝ, famHalf (famZeroConfig Q ha hb hE) t ≤ A₁ * Real.log (|t| + 3) := by
-  obtain ⟨M, hM0, hgrowth⟩ := famA_growth ha hb n hE
+theorem famHalf_count {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
+    ∃ A₁ : ℝ, ∀ t : ℝ, famHalf (famZeroConfig Q hShape hE) t ≤ A₁ * Real.log (|t| + 3) := by
+  obtain ⟨M, hM0, hgrowth⟩ := famA_growth hShape n hE
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   set E : ℝ := 3 / 2 + (n : ℝ) with hEdef
   set m : ℝ := 1 + (n : ℝ) with hm
@@ -206,27 +208,27 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
   have hκ0 : κ ≠ 0 := Complex.ofReal_ne_zero.mpr hκpos.ne'
   have hnormκ : ‖κ‖ = 13 / 10 * m := by
     rw [hκ, Complex.norm_real, Real.norm_of_nonneg hκpos.le]
-  have hlow : δ ≤ ‖famA Q ha hb c₀‖ := famA_lower ha hb hE hc₀re
-  have hne : famA Q ha hb c₀ ≠ 0 := fun h => by
+  have hlow : δ ≤ ‖famA Q hShape c₀‖ := famA_lower hShape hE hc₀re
+  have hne : famA Q hShape c₀ ≠ 0 := fun h => by
     rw [h, norm_zero] at hlow
     linarith
-  set u : ℂ := (famA Q ha hb c₀)⁻¹ with hu
+  set u : ℂ := (famA Q hShape c₀)⁻¹ with hu
   have hu0 : u ≠ 0 := inv_ne_zero hne
   have hnu : ‖u‖ ≤ δ⁻¹ := by
     rw [hu, norm_inv]
     exact inv_anti₀ hδ hlow
-  set g : ℂ → ℂ := famG Q ha hb c₀ κ u with hg
+  set g : ℂ → ℂ := famG Q hShape c₀ κ u with hg
   have hfAnalytic : AnalyticOnNhd ℂ g (Metric.closedBall (0 : ℂ) 1) :=
-    fun z _ => famG_analyticAt ha hb c₀ κ u z
+    fun z _ => famG_analyticAt hShape c₀ κ u z
   have hg0 : g 0 = 1 := by
-    show famA Q ha hb (c₀ + κ * 0) * u = 1
+    show famA Q hShape (c₀ + κ * 0) * u = 1
     rw [mul_zero, add_zero]
     exact mul_inv_cancel₀ hne
   have hfin : (SetOfZeros 1 g).Finite := by
-    have hK := famA_zero_finite ha hb (isCompact_closedBall c₀ (13 / 10 * m))
+    have hK := famA_zero_finite hShape (isCompact_closedBall c₀ (13 / 10 * m))
     refine (hK.image fun ρ => (ρ - c₀) / κ).subset ?_
     rintro z ⟨hz, hgz⟩
-    have hgz' : famA Q ha hb (c₀ + κ * z) * u = 0 := hgz
+    have hgz' : famA Q hShape (c₀ + κ * z) * u = 0 := hgz
     refine ⟨c₀ + κ * z, ⟨?_, (mul_eq_zero.mp hgz').resolve_right hu0⟩, ?_⟩
     · rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_mul, hnormκ]
       have := mul_le_mul_of_nonneg_left hz hκpos.le
@@ -267,7 +269,7 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
         exact abs_le.mpr ⟨by linarith [neg_abs_le t], by linarith [le_abs_self t]⟩
       linarith
     have hinv : 0 ≤ δ⁻¹ := inv_nonneg.mpr hδ.le
-    calc ‖g z‖ = ‖famA Q ha hb s‖ * ‖u‖ := norm_mul _ _
+    calc ‖g z‖ = ‖famA Q hShape s‖ * ‖u‖ := norm_mul _ _
       _ ≤ (M * (|t| + L) ^ N) * δ⁻¹ :=
           mul_le_mul ((hgrowth s hsr).trans
             (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hNs N) hM0)) hnu (norm_nonneg _)
@@ -277,8 +279,8 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) hinv) hTN
   have hZ := ZerosBound (B := B) (r := r) (R := R) (by norm_num [hr]) (by norm_num [hr])
     (by norm_num [hr, hR]) (by norm_num [hR]) hfAnalytic hg0 hfin hfz
-  set W : Set ℂ := famWindow (famZeroConfig Q ha hb hE) t (t + 1) ∩ {ρ | 1 / 2 ≤ ρ.re} with hW
-  have hWw : (famWindow (famZeroConfig Q ha hb hE) t (t + 1)).Finite := (famZeroConfig Q ha hb hE).finite_window t (t + 1)
+  set W : Set ℂ := famWindow (famZeroConfig Q hShape hE) t (t + 1) ∩ {ρ | 1 / 2 ≤ ρ.re} with hW
+  have hWw : (famWindow (famZeroConfig Q hShape hE) t (t + 1)).Finite := (famZeroConfig Q hShape hE).finite_window t (t + 1)
   have hWfin : W.Finite := hWw.subset inter_subset_left
   set φ : ℂ → ℂ := fun ρ => (ρ - c₀) / κ with hφ
   have hφinv : ∀ ρ, c₀ + κ * φ ρ = ρ := by
@@ -296,8 +298,8 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
   have hmemS : ∀ ρ ∈ W, φ ρ ∈ (finiteSetOfZeros_mono (by norm_num [hr] : r < 1) hfin).toFinset := by
     rintro ρ ⟨⟨hρZ, hρt, hρt1⟩, hρre⟩
     simp only [Set.Finite.mem_toFinset]
-    have hC := famRho_mem ha hb hρZ
-    have hzero : famA Q ha hb ρ = 0 := by rw [famA_eq ha hb hC.2.1, hC.2.2.2, mul_zero]
+    have hC := famRho_mem hShape hρZ
+    have hzero : famA Q hShape ρ = 0 := by rw [famA_eq hShape hC.2.1, hC.2.2.2, mul_zero]
     refine ⟨?_, ?_⟩
     · simp only [hφ, norm_div, hnormκ]
       rw [div_le_iff₀ hκpos, hr]
@@ -305,7 +307,7 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
       have him : (ρ - c₀).im = ρ.im - (t + 1 / 2) := by rw [Complex.sub_im, hc₀im]
       have hsq : ‖ρ - c₀‖ ^ 2 ≤ (87 / 100 * (13 / 10 * m)) ^ 2 := by
         rw [Complex.sq_norm, Complex.normSq_apply, hre, him]
-        have hb' : ρ.re < E := famRho_re_lt ha hb hE hρZ
+        have hb' : ρ.re < E := famRho_re_lt hShape hE hρZ
         have hc : 1 / 2 ≤ ρ.re := hρre
         have b1 : (ρ.re - E) * (ρ.re - E) ≤ (E - 1 / 2) * (E - 1 / 2) := by
           linarith [mul_nonneg (by linarith : (0 : ℝ) ≤ ρ.re - 1 / 2) (by linarith : (0 : ℝ) ≤ 2 * E - 1 / 2 - ρ.re)]
@@ -320,11 +322,11 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
     · show g (φ ρ) = 0
       simp only [hg, famG, hφinv]
       rw [hzero, zero_mul]
-  have hmult : ∀ ρ ∈ W, ((famZeroConfig Q ha hb hE).mult ρ : ℝ) = (analyticOrderNatAt g (φ ρ) : ℝ) := by
+  have hmult : ∀ ρ ∈ W, ((famZeroConfig Q hShape hE).mult ρ : ℝ) = (analyticOrderNatAt g (φ ρ) : ℝ) := by
     rintro ρ ⟨⟨hρZ, -, -⟩, -⟩
-    rw [hg, analyticOrderNatAt_famG ha hb hκ0 hu0, hφinv, famA_orderNat_eq ha hb (famRho_mem ha hb hρZ).2.1]
+    rw [hg, analyticOrderNatAt_famG hShape hκ0 hu0, hφinv, famA_orderNat_eq hShape (famRho_mem hShape hρZ).2.1]
     rfl
-  have hsum : famHalf (famZeroConfig Q ha hb hE) t ≤ ((∑ ρ' ∈ (finiteSetOfZeros_mono (by norm_num [hr] : r < 1) hfin).toFinset,
+  have hsum : famHalf (famZeroConfig Q hShape hE) t ≤ ((∑ ρ' ∈ (finiteSetOfZeros_mono (by norm_num [hr] : r < 1) hfin).toFinset,
       analyticOrderNatAt g ρ' : ℕ) : ℝ) := by
     unfold famHalf
     rw [← hW, finsum_mem_eq_finite_toFinset_sum _ hWfin,
@@ -363,7 +365,7 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
     calc Real.log K' + (N : ℝ) * Real.log (|t| + L)
         ≤ |Real.log K'| * Real.log (|t| + 3) + (N : ℝ) * ((Real.log L + 1) * Real.log (|t| + 3)) := by linarith
       _ = (|Real.log K'| + (N : ℝ) * (Real.log L + 1)) * Real.log (|t| + 3) := by ring
-  calc famHalf (famZeroConfig Q ha hb hE) t ≤ _ := hsum
+  calc famHalf (famZeroConfig Q hShape hE) t ≤ _ := hsum
     _ ≤ 1 / Real.log (R / r) * Real.log B := by exact_mod_cast hZ
     _ ≤ 1 / Real.log (R / r) * ((|Real.log K'| + (N : ℝ) * (Real.log L + 1)) * Real.log (|t| + 3)) :=
         mul_le_mul_of_nonneg_left hlogB (one_div_nonneg.mpr hlogRr.le)
@@ -372,18 +374,18 @@ theorem famHalf_count {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE 
 /-! ### The count ([T](3)) and the act's one target statement ([T](4)) -/
 
 /-- **[T](3) THE COUNT** at an edge `3/2 + n`: `famHCount` for the configuration of FamZeros.lean, `A₀ ≥ 1`, every `t`. -/
-theorem famCount_holds {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
-    ∃ A₀ : ℝ, famHCount (famZeroConfig Q ha hb hE) A₀ := by
-  obtain ⟨A₁, hA₁⟩ := famHalf_count ha hb n hE
+theorem famCount_holds {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
+    ∃ A₀ : ℝ, famHCount (famZeroConfig Q hShape hE) A₀ := by
+  obtain ⟨A₁, hA₁⟩ := famHalf_count hShape n hE
   refine ⟨max 1 (2 * A₁), le_max_left _ _, fun t => ?_⟩
   have hlog3 : 1 ≤ Real.log (|t| + 3) := by
     rw [← Real.log_exp 1]
     apply Real.log_le_log (Real.exp_pos 1)
     have := Real.exp_one_lt_d9
     linarith [abs_nonneg t]
-  have hhalf : (famN (famZeroConfig Q ha hb hE) t (t + 1) : ℝ) ≤ 2 * famHalf (famZeroConfig Q ha hb hE) t :=
-    fam_N_le_two_mul_half (famZeroConfig Q ha hb hE) t (t + 1)
-  calc (famN (famZeroConfig Q ha hb hE) t (t + 1) : ℝ) ≤ 2 * famHalf (famZeroConfig Q ha hb hE) t := hhalf
+  have hhalf : (famN (famZeroConfig Q hShape hE) t (t + 1) : ℝ) ≤ 2 * famHalf (famZeroConfig Q hShape hE) t :=
+    fam_N_le_two_mul_half (famZeroConfig Q hShape hE) t (t + 1)
+  calc (famN (famZeroConfig Q hShape hE) t (t + 1) : ℝ) ≤ 2 * famHalf (famZeroConfig Q hShape hE) t := hhalf
     _ ≤ 2 * (A₁ * Real.log (|t| + 3)) := mul_le_mul_of_nonneg_left (hA₁ t) (by norm_num)
     _ = 2 * A₁ * Real.log (|t| + 3) := by ring
     _ ≤ max 1 (2 * A₁) * Real.log (|t| + 3) := mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)
@@ -391,12 +393,12 @@ theorem famCount_holds {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE
 /-- **[T](4), THE ACT'S ONE TARGET STATEMENT**: for every form `x² + xy + cy²` (`a = b = 1`) a function and a configuration with the
 continuation, the zeros and the count, the part of `FamilyBody` (Family.lean) that stands before the clause on the coefficients; read at
 `famZqFn Q` and the configuration of FamZeros.lean at an edge `3/2 + n` that `exists_famEdge_nat` gives. -/
-theorem exists_famCount : (Q : BinForm) → (ha : Q.a = 1) → (hb : Q.b = 1) →
+theorem exists_famCount : (Q : BinForm) → (hShape : FamShape Q) →
     ∃ zq : ℂ → ℂ, ∃ Z : FamConfig, FamContinuation Q zq ∧ FamZeros zq Z ∧ ∃ A₀ : ℝ, famHCount Z A₀ := by
-  intro Q ha hb
-  obtain ⟨n, hE⟩ := exists_famEdge_nat ha hb
-  exact ⟨famZqFn Q ha hb, famZeroConfig Q ha hb hE, famZqFn_continuation ha hb, famZeros_holds Q ha hb hE,
-    famCount_holds ha hb n hE⟩
+  intro Q hShape
+  obtain ⟨n, hE⟩ := exists_famEdge_nat hShape
+  exact ⟨famZqFn Q hShape, famZeroConfig Q hShape hE, famZqFn_continuation hShape, famZeros_holds Q hShape hE,
+    famCount_holds hShape n hE⟩
 
 end ZQFamily
 end Schema
