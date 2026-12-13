@@ -11,8 +11,12 @@ parameter. The count at 1 is not zero, `famR Q 1 ≥ 1`, since `Q(1, 0) = 1` (`f
 logarithmic derivative's module nothing is used. Nothing here locates a zero or proves RH or GRH for any function.
 SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
 hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
+SINCE ACT b808 ((R418)(4)(a), [T](2)(i), [T](3), design (A)): the real axis takes the term at the leading value `m = famLead Q`
+(FamLead.lean), `r(m)·m^{−x} > 0`, in the place of the term at 1, so that it holds at every form with no hypothesis that the form
+represents 1; `famR_one_pos` keeps its name and concludes `r(1) ≥ 1` from the hypothesis `r(1) ≠ 0`, the bundle no longer holding it.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamCont
+import SIDEExplicitFormula.Schema.ZQ.FamLead
 
 noncomputable section
 
@@ -20,9 +24,9 @@ namespace SIDEExplicitFormula
 namespace Schema
 namespace ZQFamily
 
-/-- **The count at 1 is not zero**: `(1, 0)` is a pair with `Q = 1`. -/
-theorem famR_one_pos {Q : BinForm} (hShape : FamShape Q) : 1 ≤ famR Q 1 :=
-  hShape.famR_one_pos
+/-- **The count at 1 is at least 1** where it is not zero. -/
+theorem famR_one_pos {Q : BinForm} (h : famR Q 1 ≠ 0) : 1 ≤ famR Q 1 :=
+  Nat.one_le_iff_ne_zero.mpr h
 
 /-- **No zero on the real axis beyond `1`**, for any function with `FamContinuation Q`. -/
 theorem famContinuation_ne_zero_of_real_one_lt {Q : BinForm} (hShape : FamShape Q) {zq : ℂ → ℂ}
@@ -45,12 +49,10 @@ theorem famContinuation_ne_zero_of_real_one_lt {Q : BinForm} (hShape : FamShape 
         Complex.ofReal_natCast]
   have hnn : ∀ n : ℕ, 0 ≤ (famR Q n : ℝ) / (n : ℝ) ^ x := fun n =>
     div_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg n) x)
-  have h1 : (1 : ℝ) ≤ (famR Q 1 : ℝ) / ((1 : ℕ) : ℝ) ^ x := by
-    rw [Nat.cast_one, Real.one_rpow, div_one]
-    exact_mod_cast famR_one_pos hShape
-  have hge : (1 : ℝ) ≤ ∑' n : ℕ, (famR Q n : ℝ) / (n : ℝ) ^ x :=
-    h1.trans ((hShape.famR_term_summable hx).le_tsum 1 (fun j _ => hnn j))
-  have hpos : (0 : ℝ) < ∑' n : ℕ, (famR Q n : ℝ) / (n : ℝ) ^ x := by linarith
+  have h1 : (0 : ℝ) < (famR Q (famLead Q) : ℝ) / (famLead Q : ℝ) ^ x :=
+    div_pos (famR_famLead_pos_real Q) (Real.rpow_pos_of_pos (famLead_pos_real Q) x)
+  have hpos : (0 : ℝ) < ∑' n : ℕ, (famR Q n : ℝ) / (n : ℝ) ^ x :=
+    h1.trans_le ((hShape.famR_term_summable hx).le_tsum (famLead Q) (fun j _ => hnn j))
   rw [h4, hsum]
   exact Complex.ofReal_ne_zero.mpr hpos.ne'
 

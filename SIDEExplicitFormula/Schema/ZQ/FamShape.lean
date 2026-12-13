@@ -14,6 +14,10 @@ is no field: its one caller, the positivity of `famR Q 1`, is served by the last
 `famShape_of_a_one_b_one`: for every form with `a = 1` and `b = 1` the bundle holds, each field by the statement that stands, the two
 hypotheses given; the last field by FamRealAxis.lean :22 to :27's proof, copied. After this act this is the one place of the chain where
 the pair is used. Nothing here locates a zero or proves RH or GRH for any function.
+SINCE ACT b808 ((R418)(4)(a), [T](3), design (A)): the last field, `famR_one_pos`, has left the bundle, which is now the eight fields
+(i) to (ix) above and holds at every form (FamLatticeAll.lean, FamThetaAll.lean); the real axis and the edge take the leading value of
+FamLead.lean in the place of 1, and the fourth clause's files take `famR Q 1 ≠ 0` beside the bundle. Tier 1's supply keeps its name and
+its words, its last field's lines removed with the field.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamTheta
 
@@ -44,8 +48,6 @@ structure FamShape (Q : BinForm) : Prop where
   /-- (ix) FamTheta.lean :69. -/
   famThetaU_inversion : ∀ {u : ℝ}, 0 < u →
     u ^ (1 / 2 : ℝ) * famThetaU Q u = (4 / (famD Q * u)) ^ (1 / 2 : ℝ) * famThetaU Q (4 / (famD Q * u))
-  /-- (xi) THE FORM REPRESENTS 1: FamRealAxis.lean :22, kept apart; it does not hold for every positive definite form. -/
-  famR_one_pos : 1 ≤ famR Q 1
 
 /-- **Tier 1's supply** ([T](2)): for every form with `a = 1` and `b = 1` the bundle holds. -/
 theorem famShape_of_a_one_b_one {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) : FamShape Q where
@@ -57,12 +59,6 @@ theorem famShape_of_a_one_b_one {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) : Fa
   famR_term_summable := fun hσ => famR_term_summable ha hb hσ
   fam_summable := fun s hs => fam_summable ha hb s hs
   famThetaU_inversion := fun hu => famThetaU_inversion ha hb hu
-  famR_one_pos := by
-    rw [famR_eq_card ha hb one_ne_zero]
-    have hmem : ((1 : ℤ), (0 : ℤ)) ∈ famBoxF Q 1 := by
-      norm_num [famBoxF, fam_eval ha hb]
-    have h : 0 < (famBoxF Q 1).card := Finset.card_pos.mpr ⟨_, hmem⟩
-    omega
 
 end ZQFamily
 end Schema

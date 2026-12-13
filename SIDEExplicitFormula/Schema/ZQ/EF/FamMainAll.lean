@@ -19,6 +19,8 @@ EVERY FORM THAT REPRESENTS 1. In named steps:
 No file standing at v0.58 is edited. A theorem with one hypothesis on the form, that it represents 1: it proves nothing of a form that
 does not, and `FamilyStatement` (Family.lean :152) stays a definition. Nothing here locates a zero or proves RH, GRH or any Hypothesis
 for any function.
+SINCE ACT b808 ((R418)(4)(a), [T](3), design (A)): the bundle's last field has left FamShape, and the supply's line for it is removed with
+it; the supply keeps its name and its words, its hypothesis now unused by the bundle and handed to the fourth clause by FamilyBody's own.
 -/
 import SIDEExplicitFormula.Schema.ZQ.EF.FamMain
 import SIDEExplicitFormula.Schema.ZQ.FamThetaAll
@@ -39,7 +41,6 @@ theorem famShape_of_represents_one (Q : BinForm) (h : famR Q 1 ≠ 0) : FamShape
   famR_term_summable := fun hσ => famR_term_summable_all Q hσ
   fam_summable := fun s hs => fam_summable_all Q s hs
   famThetaU_inversion := fun hu => famThetaU_inversion_all Q hu
-  famR_one_pos := Nat.one_le_iff_ne_zero.mpr h
 
 /-- **b807 [T](4) THE ACT'S ONE TARGET STATEMENT** ((R417)(4)(c)): for every positive definite binary form `Q` of Family.lean that
 represents 1, `r_Q(1) ≠ 0`, the body of the family's statement holds, by `familyBody_of_shape` at the supply of [T](3). -/

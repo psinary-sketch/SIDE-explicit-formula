@@ -16,6 +16,8 @@ TIER 2: THE FORMS `x² + cy²`, `c ≥ 1`. In named steps:
 No file standing at v0.57 is edited. A theorem with hypotheses on the form, proved at the forms named: it proves nothing of a form whose
 leading coefficient is not 1, and `FamilyStatement` (Family.lean :152) stays a definition. Nothing here locates a zero or proves RH, GRH
 or any Hypothesis for any function.
+SINCE ACT b808 ((R418)(4)(a), [T](3), design (A)): the bundle's last field has left FamShape, and the supply's line for it is removed with
+it; `famR_one_pos_b0` (FamLatticeB0.lean) stands, and the supply keeps its name and its words.
 -/
 import SIDEExplicitFormula.Schema.ZQ.EF.FamMain
 import SIDEExplicitFormula.Schema.ZQ.FamThetaB0
@@ -36,7 +38,6 @@ theorem famShape_of_a_one_b_zero {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 0) : F
   famR_term_summable := fun hσ => famR_term_summable_b0 ha hb hσ
   fam_summable := fun s hs => fam_summable_b0 ha hb s hs
   famThetaU_inversion := fun hu => famThetaU_inversion_b0 ha hb hu
-  famR_one_pos := famR_one_pos_b0 ha hb
 
 /-- **b805 [T](4) THE ACT'S ONE TARGET STATEMENT** ((R415)(4)(c)): for every form `Q` of Family.lean with `a = 1` and `b = 0`, that is
 every `x² + cy²` with `c ≥ 1`, the body of the family's statement holds, by `familyBody_of_shape` at Tier 2's supply. -/

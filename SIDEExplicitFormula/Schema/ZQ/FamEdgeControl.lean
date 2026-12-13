@@ -11,6 +11,8 @@ before it is compiled; it says the family's statements at `3/2` are the control'
 cited. Nothing here locates a zero or proves RH or GRH for any function.
 SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here stand at the form (1, 1, 6) through Tier 1's supply
 famShape_of_a_one_b_one (FamShape.lean), handed the two proofs by rfl where the pair was handed them.
+SINCE ACT b808 ((R418)(4)(a), [T](6)(ii)): the leading value of the control is 1 (`famLead_control`, by `r(1) = 2`), so the tail of
+FamBound.lean, now `m^σ·∑ r(k)/k^σ − r(m)`, reads at `3/2` as at v0.59 with `1^{3/2} = 1`; the statements stand as they were.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamBound
 import SIDEExplicitFormula.Schema.ZQ.LogDeriv
@@ -21,11 +23,18 @@ namespace SIDEExplicitFormula
 namespace Schema
 namespace ZQFamily
 
+/-- **A CONTROL** (b808 [T](6)(ii)): at `(1, 1, 6)` the leading value is 1, `r(1) = 2`. -/
+theorem famLead_control : famLead control = 1 := by
+  apply famLead_eq_one
+  rw [famR_control_fun, ZQ.rQ_one]
+  norm_num
+
 /-- **THE CONTROL** ([T](5)): at `(1, 1, 6)` the abscissa `3/2` is an edge. -/
 theorem famEdge_control : FamEdge control (3 / 2) := by
   refine ⟨by norm_num, ?_⟩
-  rw [famTail_eq (Q := control) (famShape_of_a_one_b_one rfl rfl) (by norm_num), famR_control_fun, ZQ.rQ_one]
+  rw [famTail_eq (Q := control) (famShape_of_a_one_b_one rfl rfl) (by norm_num), famLead_control, famR_control_fun, ZQ.rQ_one]
   have h := ZQ.zq_three_halves_tsum_lt
+  simp only [Nat.cast_one, Real.one_rpow, one_mul]
   push_cast
   linarith
 
