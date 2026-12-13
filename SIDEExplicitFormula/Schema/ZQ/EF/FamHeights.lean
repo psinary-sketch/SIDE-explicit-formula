@@ -13,6 +13,8 @@ in Landau's disc is in the zero set with no condition on its real part (`famLand
 (`famLocalCount`, `famSum_mult_windows`, `famCard_le_sum_mult`, `famIm_mem_of_ball`, `famHeights_ball`, `famLogDeriv_le_of_sep`).
 Zeta23's generic lemmas (`exists_far_point`, `abs_im_sub_le_norm_sub`, `Tail`'s window sums) are used unchanged. Nothing here locates
 a zero or proves RH or GRH for any function.
+SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
+hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
 -/
 import SIDEExplicitFormula.Schema.ZQ.EF.FamLandau
 import SIDEExplicitFormula.Schema.ZQ.EF.Heights
@@ -145,16 +147,16 @@ theorem famLogDeriv_le_of_sep {f : ℂ → ℂ} {Z : Finset ℂ} {s : ℂ} {C X 
 
 /-- **Good heights at an edge `3/2 + n`**: for every `j ≥ 6n + 7` there is `R ∈ [j, j + 1]` such that on both horizontals `Im s = ±R`,
 `1/2 ≤ Re s ≤ 2 + n`, `Z(s) ≠ 0` and `‖Z'/Z(s)‖ ≤ C log²(j + 3)`. -/
-theorem famZq_good_heights_at {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
+theorem famZq_good_heights_at {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
     ∃ C : ℝ, 0 < C ∧ ∀ j : ℕ, 6 * n + 7 ≤ j →
     ∃ R : ℝ, (j : ℝ) ≤ R ∧ R ≤ (j : ℝ) + 1 ∧
     ∀ s : ℂ, (s.im = R ∨ s.im = -R) → 1 / 2 ≤ s.re → s.re ≤ 2 + (n : ℝ) →
-      famZqFn Q ha hb s ≠ 0 ∧ ‖logDeriv (famZqFn Q ha hb) s‖ ≤ C * (Real.log ((j : ℝ) + 3)) ^ 2 := by
+      famZqFn Q hShape s ≠ 0 ∧ ‖logDeriv (famZqFn Q hShape) s‖ ≤ C * (Real.log ((j : ℝ) + 3)) ^ 2 := by
   classical
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  obtain ⟨C, hC, hpf⟩ := famZq_logDeriv_partial_fraction ha hb n hE
-  obtain ⟨A₀, hA₀, hloc⟩ := famCount_holds ha hb n hE
-  have hLC := famLocalCount (famZeroConfig Q ha hb hE) hA₀ hloc
+  obtain ⟨C, hC, hpf⟩ := famZq_logDeriv_partial_fraction hShape n hE
+  obtain ⟨A₀, hA₀, hloc⟩ := famCount_holds hShape n hE
+  have hLC := famLocalCount (famZeroConfig Q hShape hE) hA₀ hloc
   have hA₀0 : 0 < A₀ := hLC.A₀_pos
   obtain ⟨K, hK⟩ : ∃ K : ℕ, K = 2 * n + 3 := ⟨_, rfl⟩
   have hKR : (K : ℝ) = 2 * (n : ℝ) + 3 := by
@@ -177,26 +179,26 @@ theorem famZq_good_heights_at {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : �
     rw [hLg]
     exact Real.log_le_log (by norm_num) (by linarith)
   -- the two finite families of zeros near height ±j
-  set Wp : Set ℂ := famWindow (famZeroConfig Q ha hb hE) ((j : ℝ) - K) ((j : ℝ) + K) with hWp
-  set Wm : Set ℂ := famWindow (famZeroConfig Q ha hb hE) (-(j : ℝ) - K - 1) (-(j : ℝ) + K - 1) with hWm
-  have hWpfin : ((fun ρ : (famZeroConfig Q ha hb hE).carrier => (ρ : ℂ)) ⁻¹' Wp).Finite :=
-    ((famZeroConfig Q ha hb hE).finite_window _ _).preimage Subtype.val_injective.injOn
-  have hWmfin : ((fun ρ : (famZeroConfig Q ha hb hE).carrier => (ρ : ℂ)) ⁻¹' Wm).Finite :=
-    ((famZeroConfig Q ha hb hE).finite_window _ _).preimage Subtype.val_injective.injOn
-  set Fp : Finset (famZeroConfig Q ha hb hE).carrier := hWpfin.toFinset with hFp
-  set Fm : Finset (famZeroConfig Q ha hb hE).carrier := hWmfin.toFinset with hFm
-  have hFp_mem : ∀ ρ : (famZeroConfig Q ha hb hE).carrier, ρ ∈ Fp ↔ (ρ : ℂ) ∈ Wp := fun ρ => by
+  set Wp : Set ℂ := famWindow (famZeroConfig Q hShape hE) ((j : ℝ) - K) ((j : ℝ) + K) with hWp
+  set Wm : Set ℂ := famWindow (famZeroConfig Q hShape hE) (-(j : ℝ) - K - 1) (-(j : ℝ) + K - 1) with hWm
+  have hWpfin : ((fun ρ : (famZeroConfig Q hShape hE).carrier => (ρ : ℂ)) ⁻¹' Wp).Finite :=
+    ((famZeroConfig Q hShape hE).finite_window _ _).preimage Subtype.val_injective.injOn
+  have hWmfin : ((fun ρ : (famZeroConfig Q hShape hE).carrier => (ρ : ℂ)) ⁻¹' Wm).Finite :=
+    ((famZeroConfig Q hShape hE).finite_window _ _).preimage Subtype.val_injective.injOn
+  set Fp : Finset (famZeroConfig Q hShape hE).carrier := hWpfin.toFinset with hFp
+  set Fm : Finset (famZeroConfig Q hShape hE).carrier := hWmfin.toFinset with hFm
+  have hFp_mem : ∀ ρ : (famZeroConfig Q hShape hE).carrier, ρ ∈ Fp ↔ (ρ : ℂ) ∈ Wp := fun ρ => by
     rw [hFp, Set.Finite.mem_toFinset]
     rfl
-  have hFm_mem : ∀ ρ : (famZeroConfig Q ha hb hE).carrier, ρ ∈ Fm ↔ (ρ : ℂ) ∈ Wm := fun ρ => by
+  have hFm_mem : ∀ ρ : (famZeroConfig Q hShape hE).carrier, ρ ∈ Fm ↔ (ρ : ℂ) ∈ Wm := fun ρ => by
     rw [hFm, Set.Finite.mem_toFinset]
     rfl
-  set S : Finset ℝ := Fp.image (fun ρ : (famZeroConfig Q ha hb hE).carrier => (ρ : ℂ).im)
-    ∪ Fm.image (fun ρ : (famZeroConfig Q ha hb hE).carrier => -(ρ : ℂ).im) with hS
+  set S : Finset ℝ := Fp.image (fun ρ : (famZeroConfig Q hShape hE).carrier => (ρ : ℂ).im)
+    ∪ Fm.image (fun ρ : (famZeroConfig Q hShape hE).carrier => -(ρ : ℂ).im) with hS
   have e2K : ((2 * K : ℕ) : ℝ) = 2 * (K : ℝ) := by push_cast; ring
   -- the count: |S| ≤ 8 K A₀ Lg
-  have hcountp : ∑ ρ ∈ Fp, ((famZeroConfig Q ha hb hE).mult ρ : ℝ) ≤ 2 * (K : ℝ) * (A₀ * (2 * Lg)) := by
-    have h := famSum_mult_windows (famZeroConfig Q ha hb hE) hLC (a := (j : ℤ) - K) (2 * K) Fp (fun ρ hρ => by
+  have hcountp : ∑ ρ ∈ Fp, ((famZeroConfig Q hShape hE).mult ρ : ℝ) ≤ 2 * (K : ℝ) * (A₀ * (2 * Lg)) := by
+    have h := famSum_mult_windows (famZeroConfig Q hShape hE) hLC (a := (j : ℤ) - K) (2 * K) Fp (fun ρ hρ => by
       have := ((hFp_mem ρ).mp hρ).2
       push_cast
       constructor <;> linarith [this.1, this.2])
@@ -217,8 +219,8 @@ theorem famZq_good_heights_at {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : �
           rw [Real.log_pow]
           push_cast
           ring
-  have hcountm : ∑ ρ ∈ Fm, ((famZeroConfig Q ha hb hE).mult ρ : ℝ) ≤ 2 * (K : ℝ) * (A₀ * (2 * Lg)) := by
-    have h := famSum_mult_windows (famZeroConfig Q ha hb hE) hLC (a := -(j : ℤ) - K - 1) (2 * K) Fm (fun ρ hρ => by
+  have hcountm : ∑ ρ ∈ Fm, ((famZeroConfig Q hShape hE).mult ρ : ℝ) ≤ 2 * (K : ℝ) * (A₀ * (2 * Lg)) := by
+    have h := famSum_mult_windows (famZeroConfig Q hShape hE) hLC (a := -(j : ℤ) - K - 1) (2 * K) Fm (fun ρ hρ => by
       have := ((hFm_mem ρ).mp hρ).2
       push_cast
       constructor <;> linarith [this.1, this.2])
@@ -243,8 +245,8 @@ theorem famZq_good_heights_at {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : �
     have h1 : S.card ≤ Fp.card + Fm.card :=
       (Finset.card_union_le _ _).trans (Nat.add_le_add Finset.card_image_le Finset.card_image_le)
     have h1' : (S.card : ℝ) ≤ Fp.card + Fm.card := by exact_mod_cast h1
-    have h2 := famCard_le_sum_mult (famZeroConfig Q ha hb hE) Fp
-    have h3 := famCard_le_sum_mult (famZeroConfig Q ha hb hE) Fm
+    have h2 := famCard_le_sum_mult (famZeroConfig Q hShape hE) Fp
+    have h3 := famCard_le_sum_mult (famZeroConfig Q hShape hE) Fm
     nlinarith [hcountp, hcountm]
   -- the good height
   obtain ⟨R, hR1, hR2, hfar⟩ := exists_far_point S j
@@ -269,35 +271,35 @@ theorem famZq_good_heights_at {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : �
   have hsball := famHeights_ball (n := n) hσ1 hσ2
   -- every zero in the zeros' disc at height s.im = ±R has its (signed) ordinate in S
   have hordS : ∀ ρ : ℂ, ρ ∈ Metric.closedBall (((2 + (n : ℝ) : ℝ) : ℂ) + s.im * I) (22 / 25 * (91 / 50 * (1 + (n : ℝ)))) →
-      famZqFn Q ha hb ρ = 0 → δ ≤ ‖s - ρ‖ := by
+      famZqFn Q hShape ρ = 0 → δ ≤ ‖s - ρ‖ := by
     intro ρ hρ hz
     have him := famIm_mem_of_ball hρ
     rw [abs_le] at him
-    have hρc : ρ ∈ (famZeroConfig Q ha hb hE).carrier := famLandau_zero_mem ha hb ht6 hρ hz
+    have hρc : ρ ∈ (famZeroConfig Q hShape hE).carrier := famLandau_zero_mem hShape ht6 hρ hz
     refine le_trans ?_ (abs_im_sub_le_norm_sub s ρ)
     rcases hs with hsR | hsR
     · -- Im ρ ∈ S via Fp
-      have hmem : (⟨ρ, hρc⟩ : (famZeroConfig Q ha hb hE).carrier) ∈ Fp := by
+      have hmem : (⟨ρ, hρc⟩ : (famZeroConfig Q hShape hE).carrier) ∈ Fp := by
         rw [hFp_mem]
         refine ⟨hρc, ?_, ?_⟩ <;> rw [hsR] at him <;> linarith [him.1, him.2]
       have : ρ.im ∈ S := by
         rw [hS, Finset.mem_union]
         left
-        exact Finset.mem_image.mpr ⟨(⟨ρ, hρc⟩ : (famZeroConfig Q ha hb hE).carrier), hmem, rfl⟩
+        exact Finset.mem_image.mpr ⟨(⟨ρ, hρc⟩ : (famZeroConfig Q hShape hE).carrier), hmem, rfl⟩
       have := hfar _ this
       rwa [hsR]
-    · have hmem : (⟨ρ, hρc⟩ : (famZeroConfig Q ha hb hE).carrier) ∈ Fm := by
+    · have hmem : (⟨ρ, hρc⟩ : (famZeroConfig Q hShape hE).carrier) ∈ Fm := by
         rw [hFm_mem]
         refine ⟨hρc, ?_, ?_⟩ <;> rw [hsR] at him <;> linarith [him.1, him.2]
       have : -ρ.im ∈ S := by
         rw [hS, Finset.mem_union]
         right
-        exact Finset.mem_image.mpr ⟨(⟨ρ, hρc⟩ : (famZeroConfig Q ha hb hE).carrier), hmem, rfl⟩
+        exact Finset.mem_image.mpr ⟨(⟨ρ, hρc⟩ : (famZeroConfig Q hShape hE).carrier), hmem, rfl⟩
       have := hfar _ this
       rw [hsR, show |(-R) - ρ.im| = |R - (-ρ.im)| by rw [← abs_neg]; ring_nf]
       exact this
   -- Z(s) ≠ 0: s itself would be a zero in the disc at distance 0
-  have hζ : famZqFn Q ha hb s ≠ 0 := by
+  have hζ : famZqFn Q hShape s ≠ 0 := by
     intro hz
     have h0 := hordS s (Metric.closedBall_subset_closedBall (by linarith) hsball) hz
     simp at h0
@@ -313,13 +315,13 @@ theorem famZq_good_heights_at {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : �
     · rw [h, abs_neg]
       exact hlogR
   have hZmem : ∀ ρ ∈ Zf, ρ ∈ Metric.closedBall (((2 + (n : ℝ) : ℝ) : ℂ) + s.im * I) (22 / 25 * (91 / 50 * (1 + (n : ℝ))))
-      ∧ famZqFn Q ha hb ρ = 0 := by
+      ∧ famZqFn Q hShape ρ = 0 := by
     intro ρ hρ
     have : ρ ∈ (↑Zf : Set ℂ) := hρ
     rw [hZ] at this
     exact this
   have hsep : ∀ ρ ∈ Zf, δ ≤ ‖s - ρ‖ := fun ρ hρ => hordS ρ (hZmem ρ hρ).1 (hZmem ρ hρ).2
-  have hmain : ‖logDeriv (famZqFn Q ha hb) s‖ ≤ C * (2 * Lg) + C * (2 * Lg) * (1 / δ) :=
+  have hmain : ‖logDeriv (famZqFn Q hShape) s‖ ≤ C * (2 * Lg) + C * (2 * Lg) * (1 / δ) :=
     famLogDeriv_le_of_sep hδpos (hZpf'.trans (mul_le_mul_of_nonneg_left hlogt hC.le))
       (hZsum.trans (mul_le_mul_of_nonneg_left hlogt hC.le)) hsep
   refine hmain.trans ?_
@@ -336,17 +338,17 @@ theorem famZq_good_heights_at {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : �
 /-- **[T](4) THE GOOD HEIGHTS** at an edge `3/2 + n`, in the consumed shape: a height function with `j + J ≤ R_j ≤ j + J + 1`,
 `J = 6n + 7`, for every `j : ℕ`, with `Z ≠ 0` and `‖Z'/Z‖ ≤ C_g log²(j + J + 3)` on both horizontals `Im s = ±R_j`,
 `1/2 ≤ Re s ≤ 2 + n` (`famZq_good_heights_at` re-indexed by `j ↦ j + J` and a choice function). -/
-theorem famZq_good_heights {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
+theorem famZq_good_heights {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
     ∃ Cg : ℝ, 0 < Cg ∧ ∃ R : ℕ → ℝ, ∀ j : ℕ,
     (j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) ≤ R j ∧ R j ≤ (j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) + 1 ∧
     ∀ s : ℂ, (s.im = R j ∨ s.im = -R j) → 1 / 2 ≤ s.re → s.re ≤ 2 + (n : ℝ) →
-      famZqFn Q ha hb s ≠ 0 ∧
-        ‖logDeriv (famZqFn Q ha hb) s‖ ≤ Cg * (Real.log ((j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) + 3)) ^ 2 := by
-  obtain ⟨C, hC, h⟩ := famZq_good_heights_at ha hb n hE
+      famZqFn Q hShape s ≠ 0 ∧
+        ‖logDeriv (famZqFn Q hShape) s‖ ≤ Cg * (Real.log ((j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) + 3)) ^ 2 := by
+  obtain ⟨C, hC, h⟩ := famZq_good_heights_at hShape n hE
   have hex : ∀ j : ℕ, ∃ R : ℝ, ((j + (6 * n + 7) : ℕ) : ℝ) ≤ R ∧ R ≤ ((j + (6 * n + 7) : ℕ) : ℝ) + 1 ∧
       ∀ s : ℂ, (s.im = R ∨ s.im = -R) → 1 / 2 ≤ s.re → s.re ≤ 2 + (n : ℝ) →
-        famZqFn Q ha hb s ≠ 0 ∧
-          ‖logDeriv (famZqFn Q ha hb) s‖ ≤ C * (Real.log (((j + (6 * n + 7) : ℕ) : ℝ) + 3)) ^ 2 :=
+        famZqFn Q hShape s ≠ 0 ∧
+          ‖logDeriv (famZqFn Q hShape) s‖ ≤ C * (Real.log (((j + (6 * n + 7) : ℕ) : ℝ) + 3)) ^ 2 :=
     fun j => h (j + (6 * n + 7)) (by omega)
   refine ⟨C, hC, fun j => (hex j).choose, fun j => ?_⟩
   dsimp only

@@ -11,6 +11,8 @@ zeros' disc has radius `(22/25)(91/50)(1 + n)`; the partial fraction holds on th
 `Im s = t` and `1/2 ≤ Re s ≤ 2 + n`. Every point of the large disc has `|Im s| ≥ 1`, so a zero there is in the zero set
 (`famLandau_zero_mem`), with no condition on its real part. The proof is cut into named steps (`famLandau_im_ge`, `famLandau_re_ge`,
 `famLandau_norm_add_le`, `famZq_norm_le_famA`). Nothing here locates a zero or proves RH or GRH for any function.
+SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
+hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
 -/
 import SIDEExplicitFormula.Schema.ZQ.EF.FamXi
 import SIDEExplicitFormula.Schema.ZQ.EF.Landau
@@ -25,8 +27,8 @@ namespace Schema
 namespace ZQFamily
 
 /-- A point with `|Im s| ≥ 1` at which `Z` vanishes is in the zero set: it is none of `0`, `1` and the negative whole numbers. -/
-theorem famMem_zeroSet_of_im {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {ρ : ℂ} (h1 : 1 ≤ |ρ.im|)
-    (hz : famZqFn Q ha hb ρ = 0) : ρ ∈ LambdaQZeros (famZqFn Q ha hb) := by
+theorem famMem_zeroSet_of_im {Q : BinForm} (hShape : FamShape Q) {ρ : ℂ} (h1 : 1 ≤ |ρ.im|)
+    (hz : famZqFn Q hShape ρ = 0) : ρ ∈ LambdaQZeros (famZqFn Q hShape) := by
   have hρ0 : ρ ≠ 0 := fun e => by
     rw [e, Complex.zero_im, abs_zero] at h1
     linarith
@@ -37,12 +39,12 @@ theorem famMem_zeroSet_of_im {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {ρ : �
     have him : (-((m : ℂ) + 1)).im = 0 := by simp
     rw [e, him, abs_zero] at h1
     linarith
-  show ρ ≠ 0 ∧ ρ ≠ 1 ∧ (∀ n : ℕ, ρ ≠ -((n : ℂ) + 1)) ∧ famZqFn Q ha hb ρ = 0
+  show ρ ≠ 0 ∧ ρ ≠ 1 ∧ (∀ n : ℕ, ρ ≠ -((n : ℂ) + 1)) ∧ famZqFn Q hShape ρ = 0
   exact ⟨hρ0, hρ1, hneg, hz⟩
 
 /-- Off the pole, with `|Im s| ≥ 1`: `|Z(s)| ≤ |A(s)|`, since `|1 − s| ≥ 1`. -/
-theorem famZq_norm_le_famA {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {s : ℂ} (him : 1 ≤ |s.im|) :
-    ‖famZqFn Q ha hb s‖ ≤ ‖famA Q ha hb s‖ := by
+theorem famZq_norm_le_famA {Q : BinForm} (hShape : FamShape Q) {s : ℂ} (him : 1 ≤ |s.im|) :
+    ‖famZqFn Q hShape s‖ ≤ ‖famA Q hShape s‖ := by
   have hs1 : s ≠ 1 := fun h => by
     rw [h, Complex.one_im, abs_zero] at him
     linarith
@@ -50,9 +52,9 @@ theorem famZq_norm_le_famA {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {s : ℂ}
     have h := Complex.abs_im_le_norm (1 - s)
     rw [Complex.sub_im, Complex.one_im, zero_sub, abs_neg] at h
     linarith
-  have hn : ‖famA Q ha hb s‖ = ‖1 - s‖ * ‖famZqFn Q ha hb s‖ := by
-    rw [famA_eq ha hb hs1, norm_mul]
-  have h0 : 0 ≤ ‖famZqFn Q ha hb s‖ := norm_nonneg _
+  have hn : ‖famA Q hShape s‖ = ‖1 - s‖ * ‖famZqFn Q hShape s‖ := by
+    rw [famA_eq hShape hs1, norm_mul]
+  have h0 : 0 ≤ ‖famZqFn Q hShape s‖ := norm_nonneg _
   rw [hn]
   nlinarith
 
@@ -105,26 +107,26 @@ theorem famLandau_norm_add_le {n : ℕ} {t : ℝ} {w : ℂ}
   linarith
 
 /-- A zero of `Z` in the zeros' disc, radius `(22/25)(91/50)(1 + n)` about `(2 + n) + it` with `|t| ≥ 6(1 + n)`, is in the zero set. -/
-theorem famLandau_zero_mem {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {n : ℕ} {t : ℝ} (ht : 6 * (1 + (n : ℝ)) ≤ |t|) {ρ : ℂ}
+theorem famLandau_zero_mem {Q : BinForm} (hShape : FamShape Q) {n : ℕ} {t : ℝ} (ht : 6 * (1 + (n : ℝ)) ≤ |t|) {ρ : ℂ}
     (hρ : ρ ∈ Metric.closedBall (((2 + (n : ℝ) : ℝ) : ℂ) + t * I) (22 / 25 * (91 / 50 * (1 + (n : ℝ)))))
-    (hz : famZqFn Q ha hb ρ = 0) : ρ ∈ LambdaQZeros (famZqFn Q ha hb) :=
-  famMem_zeroSet_of_im ha hb
+    (hz : famZqFn Q hShape ρ = 0) : ρ ∈ LambdaQZeros (famZqFn Q hShape) :=
+  famMem_zeroSet_of_im hShape
     (famLandau_im_ge ht (Metric.closedBall_subset_closedBall (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]) hρ)) hz
 
 /-- **[T](3) LANDAU'S PARTIAL FRACTION AT AN EDGE** `3/2 + n` (`|t| ≥ 6(1 + n)`): the finite set `Z` of the zeros within
 `(22/25)(91/50)(1 + n)` of `(2 + n) + it`, their orders summing to at most `C log(|t| + 3)`, and on the disc of radius `3/2 + n` about
 the same centre, away from zeros, `Z'/Z(s) = Σ_{ρ ∈ Z} m_ρ/(s − ρ) + O(log(|t| + 3))`. -/
-theorem famZq_logDeriv_partial_fraction {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
+theorem famZq_logDeriv_partial_fraction {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
     ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 6 * (1 + (n : ℝ)) ≤ |t| →
     ∃ Z : Finset ℂ,
       (↑Z = {ρ ∈ Metric.closedBall (((2 + (n : ℝ) : ℝ) : ℂ) + t * I) (22 / 25 * (91 / 50 * (1 + (n : ℝ)))) |
-        famZqFn Q ha hb ρ = 0}) ∧
-      ((∑ ρ ∈ Z, (analyticOrderNatAt (famZqFn Q ha hb) ρ : ℝ)) ≤ C * Real.log (|t| + 3)) ∧
-      ∀ s ∈ Metric.closedBall (((2 + (n : ℝ) : ℝ) : ℂ) + t * I) (3 / 2 + (n : ℝ)), famZqFn Q ha hb s ≠ 0 →
-        ‖logDeriv (famZqFn Q ha hb) s - ∑ ρ ∈ Z, (analyticOrderNatAt (famZqFn Q ha hb) ρ : ℂ) / (s - ρ)‖
+        famZqFn Q hShape ρ = 0}) ∧
+      ((∑ ρ ∈ Z, (analyticOrderNatAt (famZqFn Q hShape) ρ : ℝ)) ≤ C * Real.log (|t| + 3)) ∧
+      ∀ s ∈ Metric.closedBall (((2 + (n : ℝ) : ℝ) : ℂ) + t * I) (3 / 2 + (n : ℝ)), famZqFn Q hShape s ≠ 0 →
+        ‖logDeriv (famZqFn Q hShape) s - ∑ ρ ∈ Z, (analyticOrderNatAt (famZqFn Q hShape) ρ : ℂ) / (s - ρ)‖
           ≤ C * Real.log (|t| + 3) := by
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  obtain ⟨M₀, hM₀0, hM₀⟩ := famA_growth ha hb n hE
+  obtain ⟨M₀, hM₀0, hM₀⟩ := famA_growth hShape n hE
   set δ : ℝ := (famR Q 1 : ℝ) - famTail Q (3 / 2 + n) with hδ
   have hδ0 : 0 < δ := sub_pos.mpr hE.2
   have hδne : δ ≠ 0 := hδ0.ne'
@@ -157,11 +159,11 @@ theorem famZq_logDeriv_partial_fraction {Q : BinForm} (ha : Q.a = 1) (hb : Q.b =
   refine ⟨(44795000 * 50 / 91) * D, mul_pos (by norm_num) hD0, fun t ht => ?_⟩
   set s₀ : ℂ := ((2 + (n : ℝ) : ℝ) : ℂ) + t * I with hs₀
   have hs₀re : s₀.re = 2 + (n : ℝ) := by simp [hs₀]
-  have hlow : δ ≤ ‖famZqFn Q ha hb s₀‖ := famZqFn_norm_ge ha hb hE.1 s₀ (by rw [hs₀re]; linarith)
-  have hzs₀ : famZqFn Q ha hb s₀ ≠ 0 := famZqFn_ne_zero_of_edge_le ha hb hE s₀ (by rw [hs₀re]; linarith)
-  have hfa : AnalyticOnNhd ℂ (famZqFn Q ha hb) (Metric.closedBall s₀ R0) := by
+  have hlow : δ ≤ ‖famZqFn Q hShape s₀‖ := famZqFn_norm_ge hShape hE.1 s₀ (by rw [hs₀re]; linarith)
+  have hzs₀ : famZqFn Q hShape s₀ ≠ 0 := famZqFn_ne_zero_of_edge_le hShape hE s₀ (by rw [hs₀re]; linarith)
+  have hfa : AnalyticOnNhd ℂ (famZqFn Q hShape) (Metric.closedBall s₀ R0) := by
     intro w hw
-    refine famZq_analyticAt ha hb (fun h => ?_)
+    refine famZq_analyticAt hShape (fun h => ?_)
     have h1 := famLandau_im_ge ht hw
     rw [h, Complex.one_im, abs_zero] at h1
     linarith
@@ -175,15 +177,15 @@ theorem famZq_logDeriv_partial_fraction {Q : BinForm} (ha : Q.a = 1) (hb : Q.b =
     have h1 : 1 * P ^ N ≤ K * P ^ N := mul_le_mul_of_nonneg_right hK1 (pow_nonneg (by linarith) N)
     rw [hB]
     linarith
-  have hfB : ∀ w ∈ Metric.closedBall s₀ (24 / 25 * R0), ‖famZqFn Q ha hb w‖ ≤ B * ‖famZqFn Q ha hb s₀‖ := by
+  have hfB : ∀ w ∈ Metric.closedBall s₀ (24 / 25 * R0), ‖famZqFn Q hShape w‖ ≤ B * ‖famZqFn Q hShape s₀‖ := by
     intro w hw
     have hwR : w ∈ Metric.closedBall s₀ R0 := Metric.closedBall_subset_closedBall (by rw [hR0]; linarith) hw
-    have h1 := famZq_norm_le_famA ha hb (famLandau_im_ge ht hwR)
+    have h1 := famZq_norm_le_famA hShape (famLandau_im_ge ht hwR)
     have h2 := hM₀ w (famLandau_re_ge hw)
     have h3 : ‖w + (famShift n : ℂ)‖ ^ N ≤ P ^ N :=
       pow_le_pow_left₀ (norm_nonneg _) (famLandau_norm_add_le hwR) N
     have hPN0 : 0 ≤ P ^ N := pow_nonneg (by linarith) N
-    calc ‖famZqFn Q ha hb w‖ ≤ ‖famA Q ha hb w‖ := h1
+    calc ‖famZqFn Q hShape w‖ ≤ ‖famA Q hShape w‖ := h1
       _ ≤ M₀ * ‖w + (famShift n : ℂ)‖ ^ (2 * n + 3) := h2
       _ ≤ M₀ * P ^ N := mul_le_mul_of_nonneg_left h3 hM₀0
       _ = (M₀ / δ * δ) * P ^ N := by rw [div_mul_cancel₀ M₀ hδne]
@@ -193,10 +195,10 @@ theorem famZq_logDeriv_partial_fraction {Q : BinForm} (ha : Q.a = 1) (hb : Q.b =
           refine mul_le_mul_of_nonneg_right ?_ hPN0
           rw [hK]
           linarith
-      _ ≤ B * ‖famZqFn Q ha hb s₀‖ := by
+      _ ≤ B * ‖famZqFn Q hShape s₀‖ := by
           rw [hB]
           exact mul_le_mul_of_nonneg_left hlow (mul_nonneg (by linarith) hPN0)
-  obtain ⟨Z, hZset, hZcount, hZpf⟩ := Zeta23.WeilEF.logDeriv_partial_fraction_disk (f := famZqFn Q ha hb)
+  obtain ⟨Z, hZset, hZcount, hZpf⟩ := Zeta23.WeilEF.logDeriv_partial_fraction_disk (f := famZqFn Q hShape)
     hR0pos hfa hzs₀ hB2 hfB
   set X : ℝ := Real.log (|t| + 3) with hX
   have hX1 : 1 ≤ X := by

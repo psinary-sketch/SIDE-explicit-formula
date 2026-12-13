@@ -17,6 +17,8 @@ THE LINES FOR EACH FORM `x² + xy + cy²`, `c ≥ 1`, following Lines.lean (the 
 * (iv) THE BRACKET (`famZq_bracket`): `ψ(1/2 + ir) + ψ(1/2 − ir) − 2 log(famLam Q) = famBracket Q r`.
 The edge is any edge of the form; nothing here asks for the least one. The definitions of Family.lean are used as they stand. Nothing
 here locates a zero or proves RH or GRH for any function.
+SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
+hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamLogDeriv
 import SIDEExplicitFormula.Schema.ZQ.EF.FamWide
@@ -33,18 +35,18 @@ namespace ZQFamily
 open Zeta23 Zeta23.WeilEF
 
 /-- On `Re s ≥ E`, `E` an edge: `−Z'/Z(s) = L(c, s)`. -/
-theorem famNeg_logDeriv_eq {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {E : ℝ} (hE : FamEdge Q E) {s : ℂ} (hs : E ≤ s.re) :
-    -logDeriv (famZqFn Q ha hb) s = LSeries (famCc Q) s := by
-  have h : LSeries (famCc Q) s = -(deriv (famZqFn Q ha hb) s / famZqFn Q ha hb s) := famZqFn_logDeriv_of_edge ha hb hE s hs
+theorem famNeg_logDeriv_eq {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E) {s : ℂ} (hs : E ≤ s.re) :
+    -logDeriv (famZqFn Q hShape) s = LSeries (famCc Q) s := by
+  have h : LSeries (famCc Q) s = -(deriv (famZqFn Q hShape) s / famZqFn Q hShape s) := famZqFn_logDeriv_of_edge hShape hE s hs
   rw [h, logDeriv_apply]
 
 /-- Step 1 (pointwise on the line `Re s = c ≥ E`). -/
-theorem famZq_integrand_eq_tsum {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {E : ℝ} (hE : FamEdge Q E)
+theorem famZq_integrand_eq_tsum {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E)
     {k : ℝ → ℂ} {c : ℝ} (hc1 : E ≤ c) (t : ℝ) :
-    Hfn k (c + t * I) * (-logDeriv (famZqFn Q ha hb) (c + t * I))
+    Hfn k (c + t * I) * (-logDeriv (famZqFn Q hShape) (c + t * I))
       = ∑' n : ℕ, paperFT (tilt k (c - 1/2)) t * LSeries.term (famCc Q) (c + t * I) n := by
   have hre : E ≤ ((c : ℂ) + t * I).re := by simpa using hc1
-  rw [Hfn_line, famNeg_logDeriv_eq ha hb hE hre, LSeries, ← tsum_mul_left]
+  rw [Hfn_line, famNeg_logDeriv_eq hShape hE hre, LSeries, ← tsum_mul_left]
 
 /-- Step 2 (the line integral of one term): `(1/2π)∫ paperFT(tilt k b) t · term_n(c + it) dt = c(n) n^{−1/2} k(log n)`. -/
 theorem famZq_per_n_line_integral (Q : BinForm) {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k)
@@ -107,7 +109,7 @@ theorem famZq_per_n_line_integral (Q : BinForm) {k : ℝ → ℂ} (hk : ContDiff
           rw [hpow, hsqrt]
 
 /-- Step 3 (the exchange of the sum and the integral): dominated by `‖paperFT (tilt k b)‖ ∈ L¹` times `Σ |c(n)| n^{−c} < ∞`, at `c ≥ E`. -/
-theorem famZq_line_integral_swap {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {E : ℝ} (hE : FamEdge Q E)
+theorem famZq_line_integral_swap {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E)
     {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k) {c : ℝ} (hc1 : E ≤ c) :
     ∫ t : ℝ, (∑' n : ℕ, paperFT (tilt k (c - 1/2)) t * LSeries.term (famCc Q) (c + t * I) n)
       = ∑' n : ℕ, ∫ t : ℝ, paperFT (tilt k (c - 1/2)) t * LSeries.term (famCc Q) (c + t * I) n := by
@@ -149,7 +151,7 @@ theorem famZq_line_integral_swap {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {E 
     simp only
     rw [norm_mul, hnorm n t]
   have hcn : Summable (fun n : ℕ => if n = 0 then (0:ℝ) else ‖famCc Q n‖ * ((n:ℝ) ^ (-c))) := by
-    have hs : LSeriesSummable (famCc Q) (c : ℂ) := famC_summable ha hb hE (by simpa using hc1)
+    have hs : LSeriesSummable (famCc Q) (c : ℂ) := famC_summable hShape hE (by simpa using hc1)
     have hns : Summable (fun n : ℕ => ‖LSeries.term (famCc Q) (c : ℂ) n‖) := summable_norm_iff.mpr hs
     refine hns.congr fun n => ?_
     simpa using hnorm n 0
@@ -161,20 +163,20 @@ theorem famZq_line_integral_swap {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {E 
 
 /-- **[T](1)(i) THE LINE OF THE COEFFICIENTS** for the form, on `Re s = c ≥ E`, `E` an edge:
 `(1/2π)∫ H(c + it)·(−Z'/Z)(c + it) dt = Σ_m c(m) m^{−1/2} k(log m)`. -/
-theorem famZq_prime_side_line {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {E : ℝ} (hE : FamEdge Q E)
+theorem famZq_prime_side_line {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E)
     {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k) {c : ℝ} (hc1 : E ≤ c) :
-    (1 / (2 * Real.pi) : ℂ) * ∫ t : ℝ, Hfn k (c + t * I) * (-logDeriv (famZqFn Q ha hb) (c + t * I))
+    (1 / (2 * Real.pi) : ℂ) * ∫ t : ℝ, Hfn k (c + t * I) * (-logDeriv (famZqFn Q hShape) (c + t * I))
       = ∑' n : ℕ, famCc Q n * ((1 / Real.sqrt n : ℝ) : ℂ) * k (Real.log n) := by
-  have h1 : ∀ t : ℝ, Hfn k (c + t * I) * (-logDeriv (famZqFn Q ha hb) (c + t * I))
+  have h1 : ∀ t : ℝ, Hfn k (c + t * I) * (-logDeriv (famZqFn Q hShape) (c + t * I))
       = ∑' n : ℕ, paperFT (tilt k (c - 1/2)) t * LSeries.term (famCc Q) (c + t * I) n :=
-    fun t => famZq_integrand_eq_tsum ha hb hE hc1 t
-  calc (1 / (2 * Real.pi) : ℂ) * ∫ t : ℝ, Hfn k (c + t * I) * (-logDeriv (famZqFn Q ha hb) (c + t * I))
+    fun t => famZq_integrand_eq_tsum hShape hE hc1 t
+  calc (1 / (2 * Real.pi) : ℂ) * ∫ t : ℝ, Hfn k (c + t * I) * (-logDeriv (famZqFn Q hShape) (c + t * I))
       = (1 / (2 * Real.pi) : ℂ) * ∫ t : ℝ, ∑' n : ℕ, paperFT (tilt k (c - 1/2)) t
           * LSeries.term (famCc Q) (c + t * I) n := by
         rw [integral_congr_ae (Filter.Eventually.of_forall h1)]
     _ = (1 / (2 * Real.pi) : ℂ) * ∑' n : ℕ, ∫ t : ℝ, paperFT (tilt k (c - 1/2)) t
           * LSeries.term (famCc Q) (c + t * I) n := by
-        rw [famZq_line_integral_swap ha hb hE hk hkc hc1]
+        rw [famZq_line_integral_swap hShape hE hk hkc hc1]
     _ = ∑' n : ℕ, (1 / (2 * Real.pi) : ℂ) * ∫ t : ℝ, paperFT (tilt k (c - 1/2)) t
           * LSeries.term (famCc Q) (c + t * I) n := by
         rw [← tsum_mul_left]

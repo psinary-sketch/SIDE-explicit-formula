@@ -18,6 +18,8 @@ THE RECTANGLE AND ITS HORIZONTALS FOR EACH FORM `x² + xy + cy²`, `c ≥ 1`, AT
   zero set `LambdaQZeros (famZqFn Q)` with the multiplicity `analyticOrderNatAt (famZqFn Q)` (the carrier and multiplicity of
   `famZeroConfig`), and along which the two horizontal sides tend to `0`.
 It proves nothing about the explicit formula of any form but the control. Nothing here locates a zero or proves RH or GRH for any function.
+SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
+hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
 -/
 import SIDEExplicitFormula.Schema.ZQ.EF.FamHeights
 import SIDEExplicitFormula.Schema.ZQ.EF.FamWide
@@ -34,55 +36,55 @@ namespace ZQFamily
 open Zeta23 Zeta23.WeilEF
 
 /-- The residue of the completed function at `0`. -/
-theorem famXi_residue_zero {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) :
-    Tendsto (fun s : ℂ => (s - 0) ^ (1 : ℕ) * famXi Q ha hb s) (nhdsWithin 0 {0}ᶜ) (𝓝 (-1)) := by
-  have hc : ContinuousAt (fun s : ℂ => s * (famPair Q ha hb).Λ₀ s - 1 - s / (1 - s)) 0 := by
-    have h1 : ContinuousAt (famPair Q ha hb).Λ₀ 0 := (famPair Q ha hb).differentiable_Λ₀.continuous.continuousAt
+theorem famXi_residue_zero {Q : BinForm} (hShape : FamShape Q) :
+    Tendsto (fun s : ℂ => (s - 0) ^ (1 : ℕ) * famXi Q hShape s) (nhdsWithin 0 {0}ᶜ) (𝓝 (-1)) := by
+  have hc : ContinuousAt (fun s : ℂ => s * (famPair Q hShape).Λ₀ s - 1 - s / (1 - s)) 0 := by
+    have h1 : ContinuousAt (famPair Q hShape).Λ₀ 0 := (famPair Q hShape).differentiable_Λ₀.continuous.continuousAt
     exact ((continuousAt_id.mul h1).sub continuousAt_const).sub
       (continuousAt_id.div (continuousAt_const.sub continuousAt_id) (by simp))
-  have h0 : (0 : ℂ) * (famPair Q ha hb).Λ₀ 0 - 1 - 0 / (1 - 0) = -1 := by simp
+  have h0 : (0 : ℂ) * (famPair Q hShape).Λ₀ 0 - 1 - 0 / (1 - 0) = -1 := by simp
   have ht := hc.tendsto
   rw [h0] at ht
   refine (ht.mono_left nhdsWithin_le_nhds).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with s hs
   have hs0 : s ≠ 0 := hs
   have e : s * (1 / s) = 1 := mul_one_div_cancel hs0
-  rw [famXi_eq ha hb, sub_zero, pow_one]
+  rw [famXi_eq hShape, sub_zero, pow_one]
   linear_combination e
 
 /-- The residue of the completed function at `1`. -/
-theorem famXi_residue_one {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) :
-    Tendsto (fun s : ℂ => (s - 1) ^ (1 : ℕ) * famXi Q ha hb s) (nhdsWithin 1 {1}ᶜ) (𝓝 1) := by
-  have hc : ContinuousAt (fun s : ℂ => (s - 1) * (famPair Q ha hb).Λ₀ s - (s - 1) / s + 1) 1 := by
-    have h1 : ContinuousAt (famPair Q ha hb).Λ₀ 1 := (famPair Q ha hb).differentiable_Λ₀.continuous.continuousAt
+theorem famXi_residue_one {Q : BinForm} (hShape : FamShape Q) :
+    Tendsto (fun s : ℂ => (s - 1) ^ (1 : ℕ) * famXi Q hShape s) (nhdsWithin 1 {1}ᶜ) (𝓝 1) := by
+  have hc : ContinuousAt (fun s : ℂ => (s - 1) * (famPair Q hShape).Λ₀ s - (s - 1) / s + 1) 1 := by
+    have h1 : ContinuousAt (famPair Q hShape).Λ₀ 1 := (famPair Q hShape).differentiable_Λ₀.continuous.continuousAt
     have h2 : ContinuousAt (fun s : ℂ => s - 1) 1 := continuousAt_id.sub continuousAt_const
     exact ((h2.mul h1).sub (h2.div continuousAt_id (by simp))).add continuousAt_const
-  have h0 : ((1 : ℂ) - 1) * (famPair Q ha hb).Λ₀ 1 - (1 - 1) / 1 + 1 = 1 := by simp
+  have h0 : ((1 : ℂ) - 1) * (famPair Q hShape).Λ₀ 1 - (1 - 1) / 1 + 1 = 1 := by simp
   have ht := hc.tendsto
   rw [h0] at ht
   refine (ht.mono_left nhdsWithin_le_nhds).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with s hs
   have hs1 : s ≠ 1 := hs
   have e : (1 - s) * (1 / (1 - s)) = 1 := mul_one_div_cancel (sub_ne_zero.mpr hs1.symm)
-  rw [famXi_eq ha hb, pow_one]
+  rw [famXi_eq hShape, pow_one]
   linear_combination -e
 
 /-- A point of the configuration is neither `0` nor `1`. -/
-theorem famMem_C {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {E : ℝ} (hE : FamEdge Q E) {ρ : ℂ}
-    (h : ρ ∈ (famZeroConfig Q ha hb hE).carrier) : ρ ≠ 0 ∧ ρ ≠ 1 :=
-  ⟨(famRho_mem ha hb h).1, (famRho_mem ha hb h).2.1⟩
+theorem famMem_C {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E) {ρ : ℂ}
+    (h : ρ ∈ (famZeroConfig Q hShape hE).carrier) : ρ ≠ 0 ∧ ρ ≠ 1 :=
+  ⟨(famRho_mem hShape h).1, (famRho_mem hShape h).2.1⟩
 
 /-- **[T](5) THE RECTANGLE** for the completed function of the form, at `c = 3/2 + n`, at a height free of its zeros on the horizontal
 sides. -/
-theorem famZq_rectangle_identity {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
+theorem famZq_rectangle_identity {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
     {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k)
     {c : ℝ} (hc : c = 3 / 2 + (n : ℝ)) {R : ℝ} (hR : 0 < R)
-    (hgood : ∀ s : ℂ, (s.im = R ∨ s.im = -R) → 1 - c ≤ s.re → s.re ≤ c → famXi Q ha hb s ≠ 0) :
+    (hgood : ∀ s : ℂ, (s.im = R ∨ s.im = -R) → 1 - c ≤ s.re → s.re ≤ c → famXi Q hShape s ≠ 0) :
     ∃ Z : Finset ℂ,
-      ((Z : Set ℂ) = {ρ : ℂ | ρ ∈ (famZeroConfig Q ha hb hE).carrier ∧ -R < ρ.im ∧ ρ.im < R}) ∧
-      RectangleIntegral' (fun s => Hfn k s * logDeriv (famXi Q ha hb) s)
+      ((Z : Set ℂ) = {ρ : ℂ | ρ ∈ (famZeroConfig Q hShape hE).carrier ∧ -R < ρ.im ∧ ρ.im < R}) ∧
+      RectangleIntegral' (fun s => Hfn k s * logDeriv (famXi Q hShape) s)
           ((1 - c : ℝ) - R * I) ((c : ℝ) + R * I)
-        = (∑ ρ ∈ Z, ((famZeroConfig Q ha hb hE).mult ρ : ℂ) * Hfn k ρ) - Hfn k 0 - Hfn k 1 := by
+        = (∑ ρ ∈ Z, ((famZeroConfig Q hShape hE).mult ρ : ℂ) * Hfn k ρ) - Hfn k 0 - Hfn k 1 := by
   classical
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   set z : ℂ := (1 - c : ℝ) - R * I with hzdef
@@ -100,21 +102,21 @@ theorem famZq_rectangle_identity {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n 
       Set.uIcc_of_le (show (1 - c : ℝ) ≤ c by linarith),
       Set.uIcc_of_le (show (-R : ℝ) ≤ R by linarith), Set.mem_Icc]
   set P : Finset ℂ := {0, 1} with hPdef
-  have hfin := (famZeroConfig Q ha hb hE).finite_window (-R) R
+  have hfin := (famZeroConfig Q hShape hE).finite_window (-R) R
   set Z : Finset ℂ := hfin.toFinset with hZdef
-  have hZmemiff : ∀ ρ : ℂ, ρ ∈ Z ↔ (ρ ∈ (famZeroConfig Q ha hb hE).carrier ∧ -R < ρ.im ∧ ρ.im ≤ R) := by
+  have hZmemiff : ∀ ρ : ℂ, ρ ∈ Z ↔ (ρ ∈ (famZeroConfig Q hShape hE).carrier ∧ -R < ρ.im ∧ ρ.im ≤ R) := by
     intro ρ
     rw [hZdef, Set.Finite.mem_toFinset]
     exact Iff.rfl
-  have hstrip : ∀ ρ ∈ (famZeroConfig Q ha hb hE).carrier, 1 - c < ρ.re ∧ ρ.re < c := fun ρ h => by
+  have hstrip : ∀ ρ ∈ (famZeroConfig Q hShape hE).carrier, 1 - c < ρ.re ∧ ρ.re < c := fun ρ h => by
     rw [hc]
-    exact (famZeroConfig Q ha hb hE).strip ρ h
-  have hzero : ∀ ρ ∈ (famZeroConfig Q ha hb hE).carrier, famXi Q ha hb ρ = 0 := fun ρ h =>
-    (famXi_eq_zero_iff ha hb (famMem_C ha hb hE h).1 (famMem_C ha hb hE h).2).mpr h
-  have hZcoe : (Z : Set ℂ) = {ρ : ℂ | ρ ∈ (famZeroConfig Q ha hb hE).carrier ∧ -R < ρ.im ∧ ρ.im < R} := by
+    exact (famZeroConfig Q hShape hE).strip ρ h
+  have hzero : ∀ ρ ∈ (famZeroConfig Q hShape hE).carrier, famXi Q hShape ρ = 0 := fun ρ h =>
+    (famXi_eq_zero_iff hShape (famMem_C hShape hE h).1 (famMem_C hShape hE h).2).mpr h
+  have hZcoe : (Z : Set ℂ) = {ρ : ℂ | ρ ∈ (famZeroConfig Q hShape hE).carrier ∧ -R < ρ.im ∧ ρ.im < R} := by
     ext ρ
     rw [Finset.mem_coe, hZmemiff]
-    show _ ↔ (ρ ∈ (famZeroConfig Q ha hb hE).carrier ∧ -R < ρ.im ∧ ρ.im < R)
+    show _ ↔ (ρ ∈ (famZeroConfig Q hShape hE).carrier ∧ -R < ρ.im ∧ ρ.im < R)
     constructor
     · rintro ⟨h1, h2, h3⟩
       refine ⟨h1, h2, lt_of_le_of_ne h3 ?_⟩
@@ -130,8 +132,8 @@ theorem famZq_rectangle_identity {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n 
     rw [hPdef] at hρP
     simp only [Finset.mem_insert, Finset.mem_singleton] at hρP
     rcases hρP with rfl | rfl
-    · exact (famMem_C ha hb hE h1).1 rfl
-    · exact (famMem_C ha hb hE h1).2 rfl
+    · exact (famMem_C hShape hE h1).1 rfl
+    · exact (famMem_C hShape hE h1).2 rfl
   have hPint : ∀ p ∈ P, Rectangle z w ∈ 𝓝 p := by
     intro p hp
     rw [rectangle_mem_nhds_iff, Complex.mem_reProdIm, Set.uIoo_of_le hre, Set.uIoo_of_le him,
@@ -149,14 +151,14 @@ theorem famZq_rectangle_identity {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n 
         constructor <;> linarith
       · simp only [Complex.one_im, Set.mem_Ioo]
         constructor <;> linarith
-  have hf : AnalyticOnNhd ℂ (famXi Q ha hb) (Rectangle z w \ (P : Set ℂ)) := by
+  have hf : AnalyticOnNhd ℂ (famXi Q hShape) (Rectangle z w \ (P : Set ℂ)) := by
     rintro s ⟨_, hsP⟩
     rw [hPdef] at hsP
     simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
       Set.mem_singleton_iff, not_or] at hsP
-    exact famXi_analyticAt ha hb hsP.1 hsP.2
+    exact famXi_analyticAt hShape hsP.1 hsP.2
   have hg : AnalyticOnNhd ℂ (Hfn k) (Rectangle z w) := fun s _ => (ZQ.EF.Hfn_differentiable hk hkc).analyticAt s
-  have hborder : ∀ s ∈ RectangleBorder z w, famXi Q ha hb s ≠ 0 := by
+  have hborder : ∀ s ∈ RectangleBorder z w, famXi Q hShape s ≠ 0 := by
     intro s hs h0
     have hsrect := rectangleBorder_subset_rectangle z w hs
     obtain ⟨⟨hr1, hr2⟩, ⟨hi1, hi2⟩⟩ := (hmem s).mp hsrect
@@ -164,10 +166,10 @@ theorem famZq_rectangle_identity {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n 
       hzre, hzim, hwre, hwim] at hs
     rcases hs with ((⟨_, h'⟩ | ⟨h', _⟩) | ⟨_, h'⟩) | ⟨h', _⟩
     · exact hgood s (Or.inr h') hr1 hr2 h0
-    · exact famXi_ne_zero_of_re_le ha hb hE (by rw [h']; linarith) h0
+    · exact famXi_ne_zero_of_re_le hShape hE (by rw [h']; linarith) h0
     · exact hgood s (Or.inl h') hr1 hr2 h0
-    · exact famXi_ne_zero_of_edge_le ha hb hE (by rw [h']; linarith) h0
-  have hZchar : ∀ s ∈ Rectangle z w \ (P : Set ℂ), (famXi Q ha hb s = 0 ↔ s ∈ Z) := by
+    · exact famXi_ne_zero_of_edge_le hShape hE (by rw [h']; linarith) h0
+  have hZchar : ∀ s ∈ Rectangle z w \ (P : Set ℂ), (famXi Q hShape s = 0 ↔ s ∈ Z) := by
     rintro s ⟨hsrect, hsP⟩
     rw [hPdef] at hsP
     simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
@@ -176,7 +178,7 @@ theorem famZq_rectangle_identity {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n 
     rw [hZmemiff]
     constructor
     · intro h0
-      have hnz : s ∈ (famZeroConfig Q ha hb hE).carrier := (famXi_eq_zero_iff ha hb hsP.1 hsP.2).mp h0
+      have hnz : s ∈ (famZeroConfig Q hShape hE).carrier := (famXi_eq_zero_iff hShape hsP.1 hsP.2).mp h0
       refine ⟨hnz, ?_, hi2⟩
       rcases lt_or_eq_of_le hi1 with h | h
       · exact h
@@ -189,20 +191,20 @@ theorem famZq_rectangle_identity {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n 
     obtain ⟨h1, h2, h3⟩ := hρ
     exact (hmem ρ).mpr ⟨⟨by linarith [(hstrip ρ h1).1], by linarith [(hstrip ρ h1).2]⟩, h2.le, h3⟩
   have hpole : ∀ p ∈ P, ∃ cp : ℂ, cp ≠ 0 ∧
-      Filter.Tendsto (fun s => (s - p) ^ (1 : ℕ) * famXi Q ha hb s)
+      Filter.Tendsto (fun s => (s - p) ^ (1 : ℕ) * famXi Q hShape s)
         (nhdsWithin p {p}ᶜ) (nhds cp) := by
     intro p hp
     rw [hPdef] at hp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hp
     rcases hp with rfl | rfl
-    · exact ⟨-1, by norm_num, famXi_residue_zero ha hb⟩
-    · exact ⟨1, one_ne_zero, famXi_residue_one ha hb⟩
+    · exact ⟨-1, by norm_num, famXi_residue_zero hShape⟩
+    · exact ⟨1, one_ne_zero, famXi_residue_one hShape⟩
   have key := Zeta23.Analytic.rectangleIntegral'_mul_logDeriv_of_poles hre him Z P hZP hPint hf hg
     hborder hZchar hZsub (fun _ => 1) hpole
   rw [key]
-  have hord : ∀ ρ ∈ Z, (analyticOrderNatAt (famXi Q ha hb) ρ : ℂ) = ((famZeroConfig Q ha hb hE).mult ρ : ℂ) := by
+  have hord : ∀ ρ ∈ Z, (analyticOrderNatAt (famXi Q hShape) ρ : ℂ) = ((famZeroConfig Q hShape hE).mult ρ : ℂ) := by
     intro ρ hρ
-    rw [analyticOrderNatAt_famXi_config ha hb hE ((hZmemiff ρ).mp hρ).1]
+    rw [analyticOrderNatAt_famXi_config hShape hE ((hZmemiff ρ).mp hρ).1]
   have hPsum : ∑ p ∈ P, ((1 : ℕ) : ℂ) * Hfn k p = Hfn k 0 + Hfn k 1 := by
     rw [hPdef, Finset.sum_insert (by simp), Finset.sum_singleton]
     ring
@@ -210,15 +212,15 @@ theorem famZq_rectangle_identity {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n 
   ring
 
 /-- **[T](6) THE HORIZONTALS VANISH** along the good heights of the form, `J = 6n + 7`. -/
-theorem famZq_horizontal_vanish {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ)
+theorem famZq_horizontal_vanish {Q : BinForm} (hShape : FamShape Q) (n : ℕ)
     {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k)
     {c : ℝ} (hc : c = 3 / 2 + (n : ℝ)) {Cg : ℝ} (hCg : 0 < Cg) {R : ℕ → ℝ}
     (hR : ∀ j : ℕ, (j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) ≤ R j ∧ R j ≤ (j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) + 1 ∧
       ∀ s : ℂ, (s.im = R j ∨ s.im = -R j) → 1 / 2 ≤ s.re → s.re ≤ 2 + (n : ℝ) →
-        famZqFn Q ha hb s ≠ 0 ∧
-          ‖logDeriv (famZqFn Q ha hb) s‖ ≤ Cg * (Real.log ((j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) + 3)) ^ 2) :
-    Tendsto (fun j : ℕ => HIntegral (fun s => Hfn k s * logDeriv (famXi Q ha hb) s) (1 - c) c (R j)) atTop (𝓝 0)
-    ∧ Tendsto (fun j : ℕ => HIntegral (fun s => Hfn k s * logDeriv (famXi Q ha hb) s) (1 - c) c (-(R j))) atTop (𝓝 0) := by
+        famZqFn Q hShape s ≠ 0 ∧
+          ‖logDeriv (famZqFn Q hShape) s‖ ≤ Cg * (Real.log ((j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) + 3)) ^ 2) :
+    Tendsto (fun j : ℕ => HIntegral (fun s => Hfn k s * logDeriv (famXi Q hShape) s) (1 - c) c (R j)) atTop (𝓝 0)
+    ∧ Tendsto (fun j : ℕ => HIntegral (fun s => Hfn k s * logDeriv (famXi Q hShape) s) (1 - c) c (-(R j))) atTop (𝓝 0) := by
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   obtain ⟨J, hJ⟩ : ∃ J : ℝ, J = ((6 * n + 7 : ℕ) : ℝ) := ⟨_, rfl⟩
   rw [← hJ] at hR
@@ -256,22 +258,22 @@ theorem famZq_horizontal_vanish {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n :
     exact Real.log_le_log (by positivity) (by linarith)
   -- the right half
   have hright : ∀ (j : ℕ) (s : ℂ), (s.im = R j ∨ s.im = -R j) → 1 / 2 ≤ s.re → s.re ≤ c →
-      ‖logDeriv (famXi Q ha hb) s‖ ≤ K * (Lg j) ^ 2 := by
+      ‖logDeriv (famXi Q hShape) s‖ ≤ K * (Lg j) ^ 2 := by
     intro j s hsim hre1 hre2
     obtain ⟨hL, hLb⟩ := (hR j).2.2 s hsim hre1 (by linarith)
     have hRpos : 0 < R j := by linarith [(hR j).1, (Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
     have hs1 : s ≠ 1 := fun e => by
       rw [e, Complex.one_im] at hsim
       rcases hsim with h | h <;> linarith
-    rw [logDeriv_famXi ha hb (by linarith) hs1 hL]
+    rw [logDeriv_famXi hShape (by linarith) hs1 hL]
     have hLg := hLg1 j
     have hone : (1 : ℝ) ≤ Lg j ^ 2 := by nlinarith
     have hLg2 : Lg j ≤ Lg j ^ 2 := by nlinarith
     have hpsi : ‖Complex.digamma s‖ ≤ CG * Lg j ^ 2 :=
       calc ‖Complex.digamma s‖ ≤ CG * Real.log (2 + |s.im|) := hψ s (by linarith) (by linarith)
         _ ≤ CG * Lg j ^ 2 := mul_le_mul_of_nonneg_left ((him8 j s hsim).trans hLg2) hCG.le
-    calc ‖-(Real.log (famLam Q) : ℂ) + Complex.digamma s + logDeriv (famZqFn Q ha hb) s‖
-        ≤ ‖-(Real.log (famLam Q) : ℂ)‖ + ‖Complex.digamma s‖ + ‖logDeriv (famZqFn Q ha hb) s‖ := norm_add₃_le
+    calc ‖-(Real.log (famLam Q) : ℂ) + Complex.digamma s + logDeriv (famZqFn Q hShape) s‖
+        ≤ ‖-(Real.log (famLam Q) : ℂ)‖ + ‖Complex.digamma s‖ + ‖logDeriv (famZqFn Q hShape) s‖ := norm_add₃_le
       _ ≤ CL * Lg j ^ 2 + CG * Lg j ^ 2 + Cg * Lg j ^ 2 := by
           refine add_le_add (add_le_add ?_ hpsi) hLb
           rw [norm_neg]
@@ -279,7 +281,7 @@ theorem famZq_horizontal_vanish {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n :
       _ = K * Lg j ^ 2 := by rw [hKdef]; ring
   -- the same bound on the whole horizontal segment x ∈ [1 - c, c], by the reflection for x < 1/2
   have hall : ∀ (j : ℕ) (x y : ℝ), (y = R j ∨ y = -R j) → 1 - c ≤ x → x ≤ c →
-      ‖logDeriv (famXi Q ha hb) ((x : ℂ) + y * I)‖ ≤ K * (Lg j) ^ 2 := by
+      ‖logDeriv (famXi Q hShape) ((x : ℂ) + y * I)‖ ≤ K * (Lg j) ^ 2 := by
     intro j x y hy hx1 hx2
     rcases le_or_gt (1 / 2 : ℝ) x with hx | hx
     · exact hright j _ (by rcases hy with h | h <;> simp [h]) (by simpa using hx) (by simp; linarith)
@@ -306,11 +308,11 @@ theorem famZq_horizontal_vanish {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n :
         simp only [hs'def]
         push_cast
         ring
-      rw [e, logDeriv_famXi_one_sub ha hb hne hne1, norm_neg]
+      rw [e, logDeriv_famXi_one_sub hShape hne hne1, norm_neg]
       exact hb'
   -- integral bound along either horizontal
   have hint : ∀ (j : ℕ) (y : ℝ), (y = R j ∨ y = -R j) →
-      ‖HIntegral (fun s => Hfn k s * logDeriv (famXi Q ha hb) s) (1 - c) c y‖
+      ‖HIntegral (fun s => Hfn k s * logDeriv (famXi Q hShape) s) (1 - c) c y‖
         ≤ CH / (1 + (R j) ^ 2) * (K * Lg j ^ 2) * |c - (1 - c)| := by
     intro j y hy
     unfold HIntegral
@@ -364,38 +366,38 @@ theorem famZq_horizontal_vanish {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n :
 `j + 6n + 7 ≤ R_j ≤ j + 6n + 8`, such that for every test function `k` and every `j` the integral of `H · Λ'/Λ` around the rectangle
 `1 − E ≤ Re s ≤ E`, `|Im s| ≤ R_j`, in `RectangleIntegral'` (with its factor `1/2πi`), equals `Σ m_ρ H(ρ)` over the points of the zero
 set with `|Im ρ| < R_j`, less `H(0)` and `H(1)`; and the integrals over the two horizontal sides at `±R_j` tend to `0`. -/
-theorem exists_famContour : (Q : BinForm) → (ha : Q.a = 1) → (hb : Q.b = 1) →
+theorem exists_famContour : (Q : BinForm) → (hShape : FamShape Q) →
     ∃ n : ℕ, FamEdge Q (3 / 2 + n) ∧ ∃ R : ℕ → ℝ,
       (∀ j : ℕ, (j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) ≤ R j ∧ R j ≤ (j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) + 1) ∧
       (∀ k : ℝ → ℂ, ContDiff ℝ 2 k → HasCompactSupport k → ∀ j : ℕ,
         ∃ Z : Finset ℂ,
-          ((Z : Set ℂ) = {ρ : ℂ | ρ ∈ LambdaQZeros (famZqFn Q ha hb) ∧ -R j < ρ.im ∧ ρ.im < R j}) ∧
-          RectangleIntegral' (fun s => Hfn k s * logDeriv (famXi Q ha hb) s)
+          ((Z : Set ℂ) = {ρ : ℂ | ρ ∈ LambdaQZeros (famZqFn Q hShape) ∧ -R j < ρ.im ∧ ρ.im < R j}) ∧
+          RectangleIntegral' (fun s => Hfn k s * logDeriv (famXi Q hShape) s)
               ((1 - (3 / 2 + (n : ℝ)) : ℝ) - R j * I) (((3 / 2 + (n : ℝ)) : ℝ) + R j * I)
-            = (∑ ρ ∈ Z, (analyticOrderNatAt (famZqFn Q ha hb) ρ : ℂ) * Hfn k ρ) - Hfn k 0 - Hfn k 1) ∧
+            = (∑ ρ ∈ Z, (analyticOrderNatAt (famZqFn Q hShape) ρ : ℂ) * Hfn k ρ) - Hfn k 0 - Hfn k 1) ∧
       (∀ k : ℝ → ℂ, ContDiff ℝ 2 k → HasCompactSupport k →
-        Tendsto (fun j : ℕ => HIntegral (fun s => Hfn k s * logDeriv (famXi Q ha hb) s)
+        Tendsto (fun j : ℕ => HIntegral (fun s => Hfn k s * logDeriv (famXi Q hShape) s)
           (1 - (3 / 2 + (n : ℝ))) (3 / 2 + (n : ℝ)) (R j)) atTop (𝓝 0) ∧
-        Tendsto (fun j : ℕ => HIntegral (fun s => Hfn k s * logDeriv (famXi Q ha hb) s)
+        Tendsto (fun j : ℕ => HIntegral (fun s => Hfn k s * logDeriv (famXi Q hShape) s)
           (1 - (3 / 2 + (n : ℝ))) (3 / 2 + (n : ℝ)) (-(R j))) atTop (𝓝 0)) := by
-  intro Q ha hb
-  obtain ⟨n, hE⟩ := exists_famEdge_nat ha hb
-  obtain ⟨Cg, hCg, R, hR⟩ := famZq_good_heights ha hb n hE
+  intro Q hShape
+  obtain ⟨n, hE⟩ := exists_famEdge_nat hShape
+  obtain ⟨Cg, hCg, R, hR⟩ := famZq_good_heights hShape n hE
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hJ7 : (7 : ℝ) ≤ ((6 * n + 7 : ℕ) : ℝ) := by
     push_cast
     linarith
   refine ⟨n, hE, R, fun j => ⟨(hR j).1, (hR j).2.1⟩, fun k hk hkc j => ?_,
-    fun k hk hkc => famZq_horizontal_vanish ha hb n hk hkc rfl hCg hR⟩
+    fun k hk hkc => famZq_horizontal_vanish hShape n hk hkc rfl hCg hR⟩
   have hRpos : 0 < R j := by
     have h1 := (hR j).1
     have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
     linarith
   have hgood : ∀ s : ℂ, (s.im = R j ∨ s.im = -R j) → 1 - (3 / 2 + (n : ℝ)) ≤ s.re → s.re ≤ 3 / 2 + (n : ℝ) →
-      famXi Q ha hb s ≠ 0 :=
-    famXi_ne_zero_on_horizontals (E := 3 / 2 + (n : ℝ)) (R := R j) ha hb
+      famXi Q hShape s ≠ 0 :=
+    famXi_ne_zero_on_horizontals (E := 3 / 2 + (n : ℝ)) (R := R j) hShape
       (fun s hs h1 h2 => ((hR j).2.2 s hs h1 (by linarith)).1)
-  obtain ⟨Z, hZ, hid⟩ := famZq_rectangle_identity ha hb n hE hk hkc rfl hRpos hgood
+  obtain ⟨Z, hZ, hid⟩ := famZq_rectangle_identity hShape n hE hk hkc rfl hRpos hgood
   exact ⟨Z, hZ, hid⟩
 
 end ZQFamily

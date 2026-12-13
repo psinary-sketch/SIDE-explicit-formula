@@ -17,6 +17,8 @@ of `WideConfig`. [T](2):
   `|Im ρ| < R_j` tend to the sum over the whole configuration `famZeroConfig`; ZeroSum.lean :91's proof with the count `famCount_holds`
   (FamCount.lean :375) in the place of `zq_count_holds`.
 The definitions of Family.lean are used as they stand. Nothing here locates a zero or proves RH or GRH for any function.
+SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
+hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
 -/
 import SIDEExplicitFormula.Schema.ZQ.EF.FamHeights
 import SIDEExplicitFormula.Schema.ZQ.EF.ZeroSum
@@ -158,21 +160,21 @@ theorem famZero_sum_summable (Y : FamConfig) {A₀ : ℝ} (hA₀ : 1 ≤ A₀)
 
 /-- **[T](2)(ii) THE LIMIT** for the form at an edge `3/2 + n`: along `j + 6n + 7 ≤ R_j ≤ j + 6n + 8` the truncated zero sums over
 `|Im ρ| < R_j` converge to the full sum over `famZeroConfig`. -/
-theorem famZq_zero_sum_limit {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
+theorem famZq_zero_sum_limit {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
     {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k)
     {R : ℕ → ℝ} (hR : ∀ j : ℕ, (j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) ≤ R j ∧ R j ≤ (j : ℝ) + ((6 * n + 7 : ℕ) : ℝ) + 1)
     {Z : ℕ → Finset ℂ}
-    (hZ : ∀ j : ℕ, ((Z j : Set ℂ) = {ρ : ℂ | ρ ∈ (famZeroConfig Q ha hb hE).carrier ∧ -R j < ρ.im ∧ ρ.im < R j})) :
-    Tendsto (fun j : ℕ => ∑ ρ ∈ Z j, ((famZeroConfig Q ha hb hE).mult ρ : ℂ) * Hfn k ρ) atTop
-      (𝓝 (∑' ρ : (famZeroConfig Q ha hb hE).carrier, ((famZeroConfig Q ha hb hE).mult ρ : ℂ) * Hfn k ρ)) := by
+    (hZ : ∀ j : ℕ, ((Z j : Set ℂ) = {ρ : ℂ | ρ ∈ (famZeroConfig Q hShape hE).carrier ∧ -R j < ρ.im ∧ ρ.im < R j})) :
+    Tendsto (fun j : ℕ => ∑ ρ ∈ Z j, ((famZeroConfig Q hShape hE).mult ρ : ℂ) * Hfn k ρ) atTop
+      (𝓝 (∑' ρ : (famZeroConfig Q hShape hE).carrier, ((famZeroConfig Q hShape hE).mult ρ : ℂ) * Hfn k ρ)) := by
   classical
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hJ : ((6 * n + 7 : ℕ) : ℝ) = 6 * (n : ℝ) + 7 := by push_cast; ring
-  set Y : FamConfig := famZeroConfig Q ha hb hE with hYdef
+  set Y : FamConfig := famZeroConfig Q hShape hE with hYdef
   set g : Y.carrier → ℂ := fun ρ => (Y.mult ρ : ℂ) * Hfn k ρ with hg
   -- absolute convergence : Hfn k ρ = paperFT k (gammaOf ρ) definitionally
   have hsum : Summable g := by
-    obtain ⟨A₀, hA₀, hloc⟩ := famCount_holds ha hb n hE
+    obtain ⟨A₀, hA₀, hloc⟩ := famCount_holds hShape n hE
     exact famZero_sum_summable Y hA₀ hloc hk hkc
   have hmemZ : ∀ j ρ, ρ ∈ Z j ↔ ρ ∈ Y.carrier ∧ -R j < ρ.im ∧ ρ.im < R j := by
     intro j ρ

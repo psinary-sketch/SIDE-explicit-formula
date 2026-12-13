@@ -9,12 +9,14 @@ constant's line and the bracket) and the completed function's split (`logDeriv_f
 * `famFline_split`: on `Re s = c ≥ E`, `k` even, the full-line integrand is `(H + H̃)·ψ + 2·H·Z'/Z − 2 log(famLam Q)·H`.
 * `famArch_split`: the form's archimedean term is `(1/2π)(∫ h·(ψ(1/2 + ir) + ψ(1/2 − ir)) − 2 log(famLam Q)·∫ h)`.
 * `famHfn_zero_eq`, `famHfn_one_eq`: the pole values `H(0) = h(i/2)`, `H(1) = h(−i/2)`.
-* [T](4) `famZq_explicitFormula`: at every edge `3/2 + n`, `FamExplicitFormula Q (famZeroConfig Q ha hb hE) (famC Q)`.
+* [T](4) `famZq_explicitFormula`: at every edge `3/2 + n`, `FamExplicitFormula Q (famZeroConfig Q hShape hE) (famC Q)`.
 * [T](5) THE ACT'S ONE TARGET STATEMENT, `familyBody_of_a_one_b_one`: `(Q : BinForm) → Q.a = 1 → Q.b = 1 → FamilyBody Q`, read at
   `famZqFn Q`, the configuration of FamZeros.lean at the edge `exists_famEdge_nat` gives, the count of FamCount.lean, the coefficients
   `famC Q` with their series on `Re s ≥ 3/2 + n` (FamLogDeriv.lean) and [T](4).
 The definitions of Family.lean are used as they stand. A formula of a premise, proved as it stands: nothing here locates a zero or
 proves RH, GRH or any Hypothesis for any function.
+SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
+hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamCount
 import SIDEExplicitFormula.Schema.ZQ.FamLogDeriv
@@ -32,20 +34,20 @@ namespace ZQFamily
 open Zeta23 Zeta23.WeilEF
 
 /-- **Step 1. The split of the full-line integrand** on `Re s = c ≥ E`, `E` an edge, `k` even. -/
-theorem famFline_split {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {E : ℝ} (hE : FamEdge Q E) {k : ℝ → ℂ}
+theorem famFline_split {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E) {k : ℝ → ℂ}
     (heven : ∀ x : ℝ, k (-x) = k x) {c : ℝ} (hc : E ≤ c) (t : ℝ) :
-    famFline Q ha hb k c t
+    famFline Q hShape k c t
       = (Hfn k ((c : ℂ) + t * I) + Hfn k (1 - c - t * I)) * Complex.digamma ((c : ℂ) + t * I)
-        + 2 * (Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I))
+        + 2 * (Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I))
         + Hfn k ((c : ℂ) + t * I) * (-(2 * (Real.log (famLam Q) : ℂ))) := by
   have hc1 : 1 < c := lt_of_lt_of_le hE.1 hc
   have hmir : (fun u => k (-u)) = k := funext heven
   have hrefl : Hfn k (1 - c - t * I) = Hfn k ((c : ℂ) + t * I) := by
     rw [Hfn_mirror k c t, hmir]
   have hre : ((c : ℂ) + t * I).re = c := by simp
-  have hz := famZqFn_ne_zero_of_edge_le ha hb hE ((c : ℂ) + t * I) (by rw [hre]; exact hc)
+  have hz := famZqFn_ne_zero_of_edge_le hShape hE ((c : ℂ) + t * I) (by rw [hre]; exact hc)
   simp only [famFline]
-  rw [logDeriv_famXi ha hb (by rw [hre]; linarith) (ZQ.EF.line_ne_one hc1 t) hz, hrefl]
+  rw [logDeriv_famXi hShape (by rw [hre]; linarith) (ZQ.EF.line_ne_one hc1 t) hz, hrefl]
   ring
 
 /-- **Step 2. The archimedean term split** for the form: `(1/2π)(∫ h·(ψ(1/2 + ir) + ψ(1/2 − ir)) + (∫ h)·(−2 log famLam Q))`. -/
@@ -113,10 +115,10 @@ theorem famHfn_one_eq (k : ℝ → ℂ) : Hfn k 1 = paperFT k (-I / 2) := by
   norm_num
 
 /-- **[T](4) THE EXPLICIT FORMULA FOR THE FORM** at the edge `3/2 + n`: for `k ∈ C_c²` even,
-`famZeroSide (famZeroConfig Q ha hb hE) k = poleTerm k − primeTermQ (famC Q) k + famArch Q k`. Main.lean :25's assembly at
+`famZeroSide (famZeroConfig Q hShape hE) k = poleTerm k − primeTermQ (famC Q) k + famArch Q k`. Main.lean :25's assembly at
 `c = 3/2 + n`. -/
-theorem famZq_explicitFormula {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
-    FamExplicitFormula Q (famZeroConfig Q ha hb hE) (famC Q) := by
+theorem famZq_explicitFormula {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
+    FamExplicitFormula Q (famZeroConfig Q hShape hE) (famC Q) := by
   refine ⟨fun k hk hkc heven => ?_⟩
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   obtain ⟨c, hc⟩ : ∃ c : ℝ, c = 3 / 2 + (n : ℝ) := ⟨_, rfl⟩
@@ -134,12 +136,12 @@ theorem famZq_explicitFormula {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : �
   have hH1c : Continuous (fun t : ℝ => Hfn k ((c : ℂ) + t * I)) := continuous_Hfn_line hk hkc c
   have hH2c : Continuous (fun t : ℝ => Hfn k (1 - c - t * I)) := continuous_Hfn_reflect hk hkc c
   -- the split of the line's integrand
-  have hF : ∀ t : ℝ, famFline Q ha hb k c t
+  have hF : ∀ t : ℝ, famFline Q hShape k c t
       = (Hfn k ((c : ℂ) + t * I) + Hfn k (1 - c - t * I)) * Complex.digamma ((c : ℂ) + t * I)
-        + 2 * (Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I))
+        + 2 * (Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I))
         + Hfn k ((c : ℂ) + t * I) * l := fun t => by
     rw [hl]
-    exact famFline_split ha hb hE heven hcE t
+    exact famFline_split hShape hE heven hcE t
   -- integrability of the parts
   obtain ⟨CG, hCG, hψ⟩ := famDigamma_growth n
   have hPc : Continuous (fun t : ℝ => Complex.digamma ((c : ℂ) + t * I)) :=
@@ -156,34 +158,34 @@ theorem famZq_explicitFormula {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : �
         ≤ ‖Hfn k ((c : ℂ) + t * I)‖ + ‖Hfn k (1 - c - t * I)‖ := norm_add_le _ _
       _ ≤ C / (1 + t ^ 2) + C / (1 + t ^ 2) := add_le_add (hb1 t) (hb2 t)
       _ = 2 * C / (1 + t ^ 2) := by ring
-  have hLzc : Continuous (fun t : ℝ => logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I)) := by
-    have h3 : Continuous (fun t : ℝ => logDeriv (famXi Q ha hb) ((c : ℂ) + t * I) + (Real.log (famLam Q) : ℂ)
+  have hLzc : Continuous (fun t : ℝ => logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I)) := by
+    have h3 : Continuous (fun t : ℝ => logDeriv (famXi Q hShape) ((c : ℂ) + t * I) + (Real.log (famLam Q) : ℂ)
         - Complex.digamma ((c : ℂ) + t * I)) :=
-      ((famContinuous_logDeriv_famXi_line ha hb n hE hc).add continuous_const).sub hPc
+      ((famContinuous_logDeriv_famXi_line hShape n hE hc).add continuous_const).sub hPc
     refine h3.congr fun t => ?_
-    show logDeriv (famXi Q ha hb) ((c : ℂ) + t * I) + (Real.log (famLam Q) : ℂ) - Complex.digamma ((c : ℂ) + t * I)
-      = logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I)
+    show logDeriv (famXi Q hShape) ((c : ℂ) + t * I) + (Real.log (famLam Q) : ℂ) - Complex.digamma ((c : ℂ) + t * I)
+      = logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I)
     have hre : ((c : ℂ) + t * I).re = c := by simp
-    have hz := famZqFn_ne_zero_of_edge_le ha hb hE ((c : ℂ) + t * I) (by rw [hre]; exact hcE)
-    rw [logDeriv_famXi ha hb (by rw [hre]; linarith) (ZQ.EF.line_ne_one hc1 t) hz]
+    have hz := famZqFn_ne_zero_of_edge_le hShape hE ((c : ℂ) + t * I) (by rw [hre]; exact hcE)
+    rw [logDeriv_famXi hShape (by rw [hre]; linarith) (ZQ.EF.line_ne_one hc1 t) hz]
     ring
-  obtain ⟨M, hM0, hM⟩ := famNorm_logDeriv_zqFn_line_le ha hb hE hcE
-  have iP : Integrable (fun t : ℝ => Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I)) :=
+  obtain ⟨M, hM0, hM⟩ := famNorm_logDeriv_zqFn_line_le hShape hE hcE
+  have iP : Integrable (fun t : ℝ => Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I)) :=
     GRHWeil.integrable_mul_of_decay_log hH1c hC0 hb1 hLzc hM0 le_rfl
       (fun t => by rw [zero_mul, add_zero]; exact hM t)
-  have i2P : Integrable (fun t : ℝ => 2 * (Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I))) :=
+  have i2P : Integrable (fun t : ℝ => 2 * (Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I))) :=
     iP.const_mul 2
   have iL : Integrable (fun t : ℝ => Hfn k ((c : ℂ) + t * I) * l) :=
     GRHWeil.integrable_mul_of_decay_log (ψ := fun _ : ℝ => l) hH1c hC0 hb1 continuous_const
       (norm_nonneg l) le_rfl (fun t => by simp)
   -- the full-line integral split
-  have hsplit : ∫ t : ℝ, famFline Q ha hb k c t
+  have hsplit : ∫ t : ℝ, famFline Q hShape k c t
       = (∫ t : ℝ, (Hfn k ((c : ℂ) + t * I) + Hfn k (1 - c - t * I)) * Complex.digamma ((c : ℂ) + t * I))
-        + 2 * (∫ t : ℝ, Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I))
+        + 2 * (∫ t : ℝ, Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I))
         + ∫ t : ℝ, Hfn k ((c : ℂ) + t * I) * l := by
     have i12 : Integrable (fun t : ℝ => (Hfn k ((c : ℂ) + t * I) + Hfn k (1 - c - t * I))
         * Complex.digamma ((c : ℂ) + t * I)
-        + 2 * (Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I))) := iG.add i2P
+        + 2 * (Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I))) := iG.add i2P
     rw [integral_congr_ae (Eventually.of_forall hF), integral_add i12 iL, integral_add iG i2P,
       integral_const_mul]
   -- the Gamma part
@@ -194,9 +196,9 @@ theorem famZq_explicitFormula {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : �
     congr 1
     exact integral_congr_ae (Eventually.of_forall fun t => (hrefl t).symm)
   -- the line of the coefficients
-  have ePr := famZq_prime_side_line ha hb hE hk hkc (c := c) hcE
-  have h2 : (∫ t : ℝ, Hfn k (c + t * I) * (-logDeriv (famZqFn Q ha hb) (c + t * I)))
-      = -∫ t : ℝ, Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I) := by
+  have ePr := famZq_prime_side_line hShape hE hk hkc (c := c) hcE
+  have h2 : (∫ t : ℝ, Hfn k (c + t * I) * (-logDeriv (famZqFn Q hShape) (c + t * I)))
+      = -∫ t : ℝ, Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I) := by
     rw [← integral_neg]
     congr 1
     funext t
@@ -215,26 +217,33 @@ theorem famZq_explicitFormula {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : �
   have earch := famArch_split Q hk hkc
   rw [← hl] at earch
   -- assemble
-  have hfull := famZq_full_line_identity ha hb n hE hk hkc hc
+  have hfull := famZq_full_line_identity hShape n hE hk hkc hc
   rw [hsplit, eG, eN] at hfull
-  have hzero : famZeroSide (famZeroConfig Q ha hb hE) k
-      = ∑' ρ : (famZeroConfig Q ha hb hE).carrier, ((famZeroConfig Q ha hb hE).mult ρ : ℂ) * Hfn k ρ := rfl
+  have hzero : famZeroSide (famZeroConfig Q hShape hE) k
+      = ∑' ρ : (famZeroConfig Q hShape hE).carrier, ((famZeroConfig Q hShape hE).mult ρ : ℂ) * Hfn k ρ := rfl
   rw [hzero, eS, earch]
   unfold B321.poleTerm
   rw [← famHfn_zero_eq, ← famHfn_one_eq]
   linear_combination -hfull - 2 * ePr
 
-/-- **[T](5) THE ACT'S ONE TARGET STATEMENT** ((R412)(4)(d)): for every form `Q` of Family.lean with `a = 1` and `b = 1`, that is every
-`x² + xy + cy²` with `c ≥ 1`, the body of the family's statement holds: `famZqFn Q` with the configuration of FamZeros.lean at an edge
-`3/2 + n` (`exists_famEdge_nat`), the continuation, the zeros, the count, and the coefficients `famC Q` with their series equal to
-`−Z'/Z` on `Re s ≥ 3/2 + n` and the explicit formula [T](4). -/
-theorem familyBody_of_a_one_b_one : (Q : BinForm) → Q.a = 1 → Q.b = 1 → FamilyBody Q := by
-  intro Q ha hb
-  obtain ⟨n, hE⟩ := exists_famEdge_nat ha hb
+/-- **b804 [T](4) THE ACT'S ONE TARGET STATEMENT** ((R414)(4)(d)): for every form `Q` that meets the bundle `FamShape Q`
+(FamShape.lean), the body of the family's statement holds: `famZqFn Q` with the configuration of FamZeros.lean at an edge `3/2 + n`
+(`exists_famEdge_nat`), the continuation, the zeros, the count, and the coefficients `famC Q` with their series equal to `−Z'/Z` on
+`Re s ≥ 3/2 + n` and the explicit formula. The proof is v0.56's proof of `familyBody_of_a_one_b_one` with the bundle in the pair's place.
+A theorem with hypotheses on the form; at this act they are proved for the forms `x² + xy + cy²` alone ([T](2)). -/
+theorem familyBody_of_shape : (Q : BinForm) → FamShape Q → FamilyBody Q := by
+  intro Q hShape
+  obtain ⟨n, hE⟩ := exists_famEdge_nat hShape
   unfold FamilyBody
-  exact ⟨famZqFn Q ha hb, famZeroConfig Q ha hb hE, famZqFn_continuation ha hb, famZeros_holds Q ha hb hE,
-    famCount_holds ha hb n hE,
-    fun _ => ⟨famC Q, ⟨_, famZqFn_logDeriv_of_edge ha hb hE⟩, famZq_explicitFormula ha hb n hE⟩⟩
+  exact ⟨famZqFn Q hShape, famZeroConfig Q hShape hE, famZqFn_continuation hShape, famZeros_holds Q hShape hE,
+    famCount_holds hShape n hE,
+    fun _ => ⟨famC Q, ⟨_, famZqFn_logDeriv_of_edge hShape hE⟩, famZq_explicitFormula hShape n hE⟩⟩
+
+/-- **[T](5) of b802, THE THEOREM OF TIER 1 AGAIN** ((R414)(4)(d), b804 [T](5)): for every form `Q` of Family.lean with `a = 1` and
+`b = 1`, that is every `x² + xy + cy²` with `c ≥ 1`, the body of the family's statement holds; its statement v0.56's unaltered, now by
+`familyBody_of_shape` at Tier 1's supply `famShape_of_a_one_b_one`. -/
+theorem familyBody_of_a_one_b_one : (Q : BinForm) → Q.a = 1 → Q.b = 1 → FamilyBody Q :=
+  fun Q ha hb => familyBody_of_shape Q (famShape_of_a_one_b_one ha hb)
 
 end ZQFamily
 end Schema

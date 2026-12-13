@@ -18,6 +18,8 @@ heights (EF/FamContour.lean, EF/FamHeights.lean). [T](3):
   `famZeroConfig` at the edge, along the good heights `j + 6n + 7 ≤ R_j ≤ j + 6n + 8`, the horizontal sides vanishing, the zero sums
   tending to the whole by FamZeroSum.lean.
 The definitions of Family.lean are used as they stand. Nothing here locates a zero or proves RH or GRH for any function.
+SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
+hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamLogDeriv
 import SIDEExplicitFormula.Schema.ZQ.EF.FamZeroSum
@@ -35,19 +37,19 @@ namespace ZQFamily
 open Zeta23 Zeta23.WeilEF
 
 /-- **[T](3)(i)** `Z'/Z` is bounded on `Re s = c ≥ E`, `E` an edge, by the absolutely convergent series of the form's coefficients. -/
-theorem famNorm_logDeriv_zqFn_line_le {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) {E : ℝ} (hE : FamEdge Q E) {c : ℝ}
+theorem famNorm_logDeriv_zqFn_line_le {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E) {c : ℝ}
     (hc : E ≤ c) :
-    ∃ M : ℝ, 0 ≤ M ∧ ∀ t : ℝ, ‖logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I)‖ ≤ M := by
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ t : ℝ, ‖logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I)‖ ≤ M := by
   have hre : ∀ t : ℝ, ((c : ℂ) + t * I).re = c := fun t => by simp
   have hre0 : E ≤ ((c : ℂ)).re := by simpa using hc
   have hsum : Summable (fun m : ℕ => ‖LSeries.term (famCc Q) (c : ℂ) m‖) :=
-    summable_norm_iff.mpr (famC_summable ha hb hE hre0)
+    summable_norm_iff.mpr (famC_summable hShape hE hre0)
   refine ⟨∑' m : ℕ, ‖LSeries.term (famCc Q) (c : ℂ) m‖, tsum_nonneg fun _ => norm_nonneg _, fun t => ?_⟩
   have hre1 : E ≤ ((c : ℂ) + t * I).re := by rw [hre]; exact hc
-  have h1 : logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I) = -LSeries (famCc Q) ((c : ℂ) + t * I) := by
+  have h1 : logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I) = -LSeries (famCc Q) ((c : ℂ) + t * I) := by
     have h' : LSeries (famCc Q) ((c : ℂ) + t * I)
-        = -(deriv (famZqFn Q ha hb) ((c : ℂ) + t * I) / famZqFn Q ha hb ((c : ℂ) + t * I)) :=
-      famZqFn_logDeriv_of_edge ha hb hE _ hre1
+        = -(deriv (famZqFn Q hShape) ((c : ℂ) + t * I) / famZqFn Q hShape ((c : ℂ) + t * I)) :=
+      famZqFn_logDeriv_of_edge hShape hE _ hre1
     rw [h', neg_neg, logDeriv_apply]
   have hnorm : ∀ m : ℕ, ‖LSeries.term (famCc Q) ((c : ℂ) + t * I) m‖ = ‖LSeries.term (famCc Q) (c : ℂ) m‖ := by
     intro m
@@ -60,54 +62,54 @@ theorem famNorm_logDeriv_zqFn_line_le {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1
     _ = ∑' m, ‖LSeries.term (famCc Q) (c : ℂ) m‖ := by simp_rw [hnorm]
 
 /-- **[T](3)(i)** `‖Λ'/Λ(c + it)‖ ≤ A + B log(2 + |t|)` on `c = 3/2 + n`. -/
-theorem famNorm_logDeriv_famXi_line_le {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
+theorem famNorm_logDeriv_famXi_line_le {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
     {c : ℝ} (hc : c = 3 / 2 + (n : ℝ)) : ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
-    ∀ t : ℝ, ‖logDeriv (famXi Q ha hb) ((c : ℂ) + t * I)‖ ≤ A + B * Real.log (2 + |t|) := by
+    ∀ t : ℝ, ‖logDeriv (famXi Q hShape) ((c : ℂ) + t * I)‖ ≤ A + B * Real.log (2 + |t|) := by
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  obtain ⟨M, hM0, hM⟩ := famNorm_logDeriv_zqFn_line_le ha hb hE (c := c) hc.ge
+  obtain ⟨M, hM0, hM⟩ := famNorm_logDeriv_zqFn_line_le hShape hE (c := c) hc.ge
   obtain ⟨CG, hCG, hψ⟩ := famDigamma_growth n
   refine ⟨‖(Real.log (famLam Q) : ℂ)‖ + M, CG, by positivity, hCG.le, fun t => ?_⟩
   have hre : ((c : ℂ) + t * I).re = c := by simp
   have him : ((c : ℂ) + t * I).im = t := by simp
   have hc1 : 1 < c := by rw [hc]; linarith
-  have hz := famZqFn_ne_zero_of_edge_le ha hb hE ((c : ℂ) + t * I) (by rw [hre]; exact hc.ge)
-  rw [logDeriv_famXi ha hb (by rw [hre]; linarith) (ZQ.EF.line_ne_one hc1 t) hz]
+  have hz := famZqFn_ne_zero_of_edge_le hShape hE ((c : ℂ) + t * I) (by rw [hre]; exact hc.ge)
+  rw [logDeriv_famXi hShape (by rw [hre]; linarith) (ZQ.EF.line_ne_one hc1 t) hz]
   have hg := hψ ((c : ℂ) + t * I) (by rw [hre]; linarith) (by rw [hre]; linarith)
   rw [him] at hg
-  calc ‖-(Real.log (famLam Q) : ℂ) + Complex.digamma ((c : ℂ) + t * I) + logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I)‖
+  calc ‖-(Real.log (famLam Q) : ℂ) + Complex.digamma ((c : ℂ) + t * I) + logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I)‖
       ≤ ‖-(Real.log (famLam Q) : ℂ)‖ + ‖Complex.digamma ((c : ℂ) + t * I)‖
-          + ‖logDeriv (famZqFn Q ha hb) ((c : ℂ) + t * I)‖ := norm_add₃_le
+          + ‖logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I)‖ := norm_add₃_le
     _ ≤ ‖(Real.log (famLam Q) : ℂ)‖ + CG * Real.log (2 + |t|) + M := by
         rw [norm_neg]
         exact add_le_add (add_le_add le_rfl hg) (hM t)
     _ = ‖(Real.log (famLam Q) : ℂ)‖ + M + CG * Real.log (2 + |t|) := by ring
 
 /-- **[T](3)(i)** `t ↦ Λ'/Λ(c + it)` is continuous on `c = 3/2 + n`. -/
-theorem famContinuous_logDeriv_famXi_line {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
+theorem famContinuous_logDeriv_famXi_line {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
     {c : ℝ} (hc : c = 3 / 2 + (n : ℝ)) :
-    Continuous (fun t : ℝ => logDeriv (famXi Q ha hb) ((c : ℂ) + t * I)) := by
+    Continuous (fun t : ℝ => logDeriv (famXi Q hShape) ((c : ℂ) + t * I)) := by
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hc1 : 1 < c := by rw [hc]; linarith
   have hline : Continuous (fun t : ℝ => ((c : ℂ) + t * I)) := by fun_prop
   refine continuous_iff_continuousAt.mpr fun t => ?_
   have hre : ((c : ℂ) + t * I).re = c := by simp
-  have hne : famXi Q ha hb ((c : ℂ) + t * I) ≠ 0 :=
-    famXi_ne_zero_of_edge_le ha hb hE (by rw [hre]; exact hc.ge)
-  have han := famXi_analyticAt ha hb (ZQ.EF.line_ne_zero hc1 t) (ZQ.EF.line_ne_one hc1 t)
-  have : ContinuousAt (fun s => deriv (famXi Q ha hb) s / famXi Q ha hb s) ((c : ℂ) + t * I) :=
+  have hne : famXi Q hShape ((c : ℂ) + t * I) ≠ 0 :=
+    famXi_ne_zero_of_edge_le hShape hE (by rw [hre]; exact hc.ge)
+  have han := famXi_analyticAt hShape (ZQ.EF.line_ne_zero hc1 t) (ZQ.EF.line_ne_one hc1 t)
+  have : ContinuousAt (fun s => deriv (famXi Q hShape) s / famXi Q hShape s) ((c : ℂ) + t * I) :=
     han.deriv.continuousAt.div han.continuousAt hne
-  show ContinuousAt ((fun s => deriv (famXi Q ha hb) s / famXi Q ha hb s) ∘ (fun t : ℝ => (c : ℂ) + t * I)) t
+  show ContinuousAt ((fun s => deriv (famXi Q hShape) s / famXi Q hShape s) ∘ (fun t : ℝ => (c : ℂ) + t * I)) t
   exact ContinuousAt.comp this hline.continuousAt
 
 /-- **The full-line integrand for the form**: `(H(c+it) + H(1−c−it))·Λ'/Λ(c+it)`, `Λ = famXi Q` being self-dual. -/
-def famFline (Q : BinForm) (ha : Q.a = 1) (hb : Q.b = 1) (k : ℝ → ℂ) (c : ℝ) (t : ℝ) : ℂ :=
-  (Hfn k ((c : ℂ) + t * I) + Hfn k (1 - c - t * I)) * logDeriv (famXi Q ha hb) ((c : ℂ) + t * I)
+def famFline (Q : BinForm) (hShape : FamShape Q) (k : ℝ → ℂ) (c : ℝ) (t : ℝ) : ℂ :=
+  (Hfn k ((c : ℂ) + t * I) + Hfn k (1 - c - t * I)) * logDeriv (famXi Q hShape) ((c : ℂ) + t * I)
 
 /-- **[T](3)(i) THE INTEGRABILITY** of the full-line integrand on `c = 3/2 + n`, by the decay of `H` on the form's strip at `c` and
 `1 − c`. -/
-theorem integrable_famFline {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
+theorem integrable_famFline {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
     {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k) {c : ℝ} (hc : c = 3 / 2 + (n : ℝ)) :
-    Integrable (famFline Q ha hb k c) := by
+    Integrable (famFline Q hShape k c) := by
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   obtain ⟨C, hC0, hC⟩ := famHfn_decay hk hkc n
   have hd1 : ∀ t : ℝ, ‖Hfn k ((c : ℂ) + t * I)‖ ≤ C / (1 + t ^ 2) := fun t => hC c t (by linarith) (by linarith)
@@ -116,44 +118,44 @@ theorem integrable_famFline {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ
     have h2 := hC (1 - c) (-t) (by linarith) (by linarith)
     rw [← one_sub_cast, neg_sq] at h2
     exact h2
-  obtain ⟨A, B, hA, hB, hψ⟩ := famNorm_logDeriv_famXi_line_le ha hb n hE hc
+  obtain ⟨A, B, hA, hB, hψ⟩ := famNorm_logDeriv_famXi_line_le hShape n hE hc
   have i1 := GRHWeil.integrable_mul_of_decay_log (continuous_Hfn_line hk hkc c) hC0 hd1
-    (famContinuous_logDeriv_famXi_line ha hb n hE hc) hA hB hψ
+    (famContinuous_logDeriv_famXi_line hShape n hE hc) hA hB hψ
   have i2 := GRHWeil.integrable_mul_of_decay_log (continuous_Hfn_reflect hk hkc c) hC0 hd2
-    (famContinuous_logDeriv_famXi_line ha hb n hE hc) hA hB hψ
+    (famContinuous_logDeriv_famXi_line hShape n hE hc) hA hB hψ
   refine (i1.add i2).congr (Eventually.of_forall fun t => ?_)
   simp only [famFline, Pi.add_apply]
   ring
 
 /-- **[T](3)(ii) THE FOLD**: for every `R`, `V_f(c; −R, R) − V_f(1−c; −R, R) = I • ∫_{−R}^{R} F`, `f := H·Λ'/Λ`, at `c = 3/2 + n`. -/
-theorem famZq_verticals_eq {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
+theorem famZq_verticals_eq {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
     {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k) {c : ℝ} (hc : c = 3 / 2 + (n : ℝ)) (R : ℝ) :
-    VIntegral (fun s => Hfn k s * logDeriv (famXi Q ha hb) s) c (-R) R
-      - VIntegral (fun s => Hfn k s * logDeriv (famXi Q ha hb) s) (1 - c) (-R) R
-      = I • ∫ t in (-R)..R, famFline Q ha hb k c t := by
+    VIntegral (fun s => Hfn k s * logDeriv (famXi Q hShape) s) c (-R) R
+      - VIntegral (fun s => Hfn k s * logDeriv (famXi Q hShape) s) (1 - c) (-R) R
+      = I • ∫ t in (-R)..R, famFline Q hShape k c t := by
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hc1 : 1 < c := by rw [hc]; linarith
-  have hLc := famContinuous_logDeriv_famXi_line ha hb n hE hc
+  have hLc := famContinuous_logDeriv_famXi_line hShape n hE hc
   have hHc := continuous_Hfn_line hk hkc c
   have hH2 : Continuous (fun t : ℝ => Hfn k (1 - c - t * I)) := continuous_Hfn_reflect hk hkc c
   -- the left-line integrand, pointwise, through the reflection
-  have hleft : ∀ y : ℝ, Hfn k (((1 - c : ℝ) : ℂ) + y * I) * logDeriv (famXi Q ha hb) (((1 - c : ℝ) : ℂ) + y * I)
-      = -(Hfn k (1 - c - ((-y : ℝ) : ℂ) * I) * logDeriv (famXi Q ha hb) ((c : ℂ) + ((-y : ℝ) : ℂ) * I)) := by
+  have hleft : ∀ y : ℝ, Hfn k (((1 - c : ℝ) : ℂ) + y * I) * logDeriv (famXi Q hShape) (((1 - c : ℝ) : ℂ) + y * I)
+      = -(Hfn k (1 - c - ((-y : ℝ) : ℂ) * I) * logDeriv (famXi Q hShape) ((c : ℂ) + ((-y : ℝ) : ℂ) * I)) := by
     intro y
     have hs : ((1 - c : ℝ) : ℂ) + y * I = 1 - ((c : ℂ) + ((-y : ℝ) : ℂ) * I) := by push_cast; ring
-    rw [hs, logDeriv_famXi_one_sub ha hb (ZQ.EF.line_ne_zero hc1 (-y)) (ZQ.EF.line_ne_one hc1 (-y))]
+    rw [hs, logDeriv_famXi_one_sub hShape (ZQ.EF.line_ne_zero hc1 (-y)) (ZQ.EF.line_ne_one hc1 (-y))]
     have : (1:ℂ) - ((c : ℂ) + ((-y:ℝ):ℂ) * I) = 1 - c - ((-y : ℝ) : ℂ) * I := by ring
     rw [this]; ring
-  have hI1 : IntervalIntegrable (fun t : ℝ => Hfn k ((c : ℂ) + t * I) * logDeriv (famXi Q ha hb) ((c : ℂ) + t * I))
+  have hI1 : IntervalIntegrable (fun t : ℝ => Hfn k ((c : ℂ) + t * I) * logDeriv (famXi Q hShape) ((c : ℂ) + t * I))
       volume (-R) R := (hHc.mul hLc).intervalIntegrable _ _
-  have hI2 : IntervalIntegrable (fun t : ℝ => Hfn k (1 - c - t * I) * logDeriv (famXi Q ha hb) ((c : ℂ) + t * I))
+  have hI2 : IntervalIntegrable (fun t : ℝ => Hfn k (1 - c - t * I) * logDeriv (famXi Q hShape) ((c : ℂ) + t * I))
       volume (-R) R := (hH2.mul hLc).intervalIntegrable _ _
-  have hfold : (∫ y in (-R)..R, Hfn k (((1 - c : ℝ) : ℂ) + y * I) * logDeriv (famXi Q ha hb) (((1 - c : ℝ) : ℂ) + y * I))
-      = -∫ t in (-R)..R, Hfn k (1 - c - t * I) * logDeriv (famXi Q ha hb) ((c : ℂ) + t * I) := by
+  have hfold : (∫ y in (-R)..R, Hfn k (((1 - c : ℝ) : ℂ) + y * I) * logDeriv (famXi Q hShape) (((1 - c : ℝ) : ℂ) + y * I))
+      = -∫ t in (-R)..R, Hfn k (1 - c - t * I) * logDeriv (famXi Q hShape) ((c : ℂ) + t * I) := by
     simp_rw [hleft]
     rw [intervalIntegral.integral_neg]
     have h := intervalIntegral.integral_comp_neg (a := -R) (b := R)
-      (fun t : ℝ => Hfn k (1 - c - t * I) * logDeriv (famXi Q ha hb) ((c : ℂ) + t * I))
+      (fun t : ℝ => Hfn k (1 - c - t * I) * logDeriv (famXi Q hShape) ((c : ℂ) + t * I))
     simp only [neg_neg] at h
     rw [← h]
   dsimp only [VIntegral]
@@ -164,61 +166,61 @@ theorem famZq_verticals_eq {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ)
   ring
 
 /-- The truncated integrals converge to the full-line integral along any `R_j → ∞`. -/
-theorem tendsto_interval_famFline {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
+theorem tendsto_interval_famFline {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
     {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k) {c : ℝ} (hc : c = 3 / 2 + (n : ℝ))
     {R : ℕ → ℝ} (hR : ∀ j : ℕ, (j : ℝ) ≤ R j) :
-    Tendsto (fun j : ℕ => ∫ t in (-R j)..R j, famFline Q ha hb k c t) atTop (𝓝 (∫ t, famFline Q ha hb k c t)) := by
+    Tendsto (fun j : ℕ => ∫ t in (-R j)..R j, famFline Q hShape k c t) atTop (𝓝 (∫ t, famFline Q hShape k c t)) := by
   have hRtop : Tendsto R atTop atTop := tendsto_atTop_mono hR tendsto_natCast_atTop_atTop
-  exact intervalIntegral_tendsto_integral (integrable_famFline ha hb n hE hk hkc hc)
+  exact intervalIntegral_tendsto_integral (integrable_famFline hShape n hE hk hkc hc)
     (tendsto_neg_atTop_atBot.comp hRtop) hRtop
 
 /-- **[T](3)(iii) THE FULL-LINE IDENTITY** at `c = 3/2 + n` (`R → ∞` along the good heights; the horizontal pieces vanish). -/
-theorem famZq_full_line_identity {Q : BinForm} (ha : Q.a = 1) (hb : Q.b = 1) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
+theorem famZq_full_line_identity {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n))
     {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k) {c : ℝ} (hc : c = 3 / 2 + (n : ℝ)) :
-    (1 / (2 * Real.pi) : ℂ) * ∫ t : ℝ, famFline Q ha hb k c t
-      = (∑' ρ : (famZeroConfig Q ha hb hE).carrier, ((famZeroConfig Q ha hb hE).mult ρ : ℂ) * Hfn k ρ)
+    (1 / (2 * Real.pi) : ℂ) * ∫ t : ℝ, famFline Q hShape k c t
+      = (∑' ρ : (famZeroConfig Q hShape hE).carrier, ((famZeroConfig Q hShape hE).mult ρ : ℂ) * Hfn k ρ)
         - Hfn k 0 - Hfn k 1 := by
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hJ : ((6 * n + 7 : ℕ) : ℝ) = 6 * (n : ℝ) + 7 := by push_cast; ring
-  obtain ⟨Cg, hCg, R, hR⟩ := famZq_good_heights ha hb n hE
-  set f : ℂ → ℂ := fun s => Hfn k s * logDeriv (famXi Q ha hb) s with hf
+  obtain ⟨Cg, hCg, R, hR⟩ := famZq_good_heights hShape n hE
+  set f : ℂ → ℂ := fun s => Hfn k s * logDeriv (famXi Q hShape) s with hf
   -- the rectangle identity at every height R_j
   have hrect : ∀ j : ℕ, ∃ Z : Finset ℂ,
-      ((Z : Set ℂ) = {ρ : ℂ | ρ ∈ (famZeroConfig Q ha hb hE).carrier ∧ -R j < ρ.im ∧ ρ.im < R j}) ∧
+      ((Z : Set ℂ) = {ρ : ℂ | ρ ∈ (famZeroConfig Q hShape hE).carrier ∧ -R j < ρ.im ∧ ρ.im < R j}) ∧
       RectangleIntegral' f (((1 - c : ℝ) : ℂ) - R j * I) ((c : ℝ) + R j * I)
-        = (∑ ρ ∈ Z, ((famZeroConfig Q ha hb hE).mult ρ : ℂ) * Hfn k ρ) - Hfn k 0 - Hfn k 1 := by
+        = (∑ ρ ∈ Z, ((famZeroConfig Q hShape hE).mult ρ : ℂ) * Hfn k ρ) - Hfn k 0 - Hfn k 1 := by
     intro j
     obtain ⟨h1', h2, h3⟩ := hR j
     have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-    exact famZq_rectangle_identity ha hb n hE hk hkc hc (R := R j) (by linarith)
-      (famXi_ne_zero_on_horizontals (E := c) (R := R j) ha hb
+    exact famZq_rectangle_identity hShape n hE hk hkc hc (R := R j) (by linarith)
+      (famXi_ne_zero_on_horizontals (E := c) (R := R j) hShape
         (fun s him hr1 hr2 => (h3 s him hr1 (by linarith)).1))
   choose Z hZ hEq using hrect
   -- the three limits
-  obtain ⟨hHtop, hHbot⟩ := famZq_horizontal_vanish ha hb n hk hkc hc hCg hR
-  have hZlim := famZq_zero_sum_limit ha hb n hE hk hkc (R := R) (fun j => ⟨(hR j).1, (hR j).2.1⟩) hZ
-  have hV := tendsto_interval_famFline ha hb n hE hk hkc hc (R := R) (fun j => by linarith [(hR j).1])
+  obtain ⟨hHtop, hHbot⟩ := famZq_horizontal_vanish hShape n hk hkc hc hCg hR
+  have hZlim := famZq_zero_sum_limit hShape n hE hk hkc (R := R) (fun j => ⟨(hR j).1, (hR j).2.1⟩) hZ
+  have hV := tendsto_interval_famFline hShape n hE hk hkc hc (R := R) (fun j => by linarith [(hR j).1])
   -- decomposition of the normalized rectangle integral
   have hdec : ∀ j : ℕ, RectangleIntegral' f (((1 - c : ℝ) : ℂ) - R j * I) ((c : ℝ) + R j * I)
       = (1 / (2 * Real.pi * I) : ℂ) * (HIntegral f (1 - c) c (-(R j)) - HIntegral f (1 - c) c (R j))
-        + (1 / (2 * Real.pi) : ℂ) * ∫ t in (-R j)..R j, famFline Q ha hb k c t := by
+        + (1 / (2 * Real.pi) : ℂ) * ∫ t in (-R j)..R j, famFline Q hShape k c t := by
     intro j
     obtain ⟨e1, e2, e3, e4⟩ := corner_re_im c (R j)
     rw [RectangleIntegral', RectangleIntegral, smul_eq_mul, e1, e2, e3, e4]
-    have hv := famZq_verticals_eq ha hb n hE hk hkc hc (R j)
+    have hv := famZq_verticals_eq hShape n hE hk hkc hc (R j)
     rw [hf]
     rw [show ∀ A B V₁ V₂ : ℂ, A - B + V₁ - V₂ = (A - B) + (V₁ - V₂) from fun _ _ _ _ => by ring, hv,
       smul_eq_mul, mul_add, inv_two_pi_I_mul_I]
   -- LHS → (1/2π) ∫ F
   have hL : Tendsto (fun j : ℕ => RectangleIntegral' f (((1 - c : ℝ) : ℂ) - R j * I) ((c : ℝ) + R j * I))
-      atTop (𝓝 ((1 / (2 * Real.pi) : ℂ) * ∫ t, famFline Q ha hb k c t)) := by
+      atTop (𝓝 ((1 / (2 * Real.pi) : ℂ) * ∫ t, famFline Q hShape k c t)) := by
     have h := ((hHbot.sub hHtop).const_mul (1 / (2 * Real.pi * I) : ℂ)).add
       (hV.const_mul (1 / (2 * Real.pi) : ℂ))
     simp only [sub_zero, mul_zero, zero_add] at h
     refine h.congr fun j => ?_
     rw [hdec j]
-  have hL' : Tendsto (fun j : ℕ => (∑ ρ ∈ Z j, ((famZeroConfig Q ha hb hE).mult ρ : ℂ) * Hfn k ρ) - Hfn k 0 - Hfn k 1)
-      atTop (𝓝 ((1 / (2 * Real.pi) : ℂ) * ∫ t, famFline Q ha hb k c t)) :=
+  have hL' : Tendsto (fun j : ℕ => (∑ ρ ∈ Z j, ((famZeroConfig Q hShape hE).mult ρ : ℂ) * Hfn k ρ) - Hfn k 0 - Hfn k 1)
+      atTop (𝓝 ((1 / (2 * Real.pi) : ℂ) * ∫ t, famFline Q hShape k c t)) :=
     hL.congr fun j => hEq j
   exact tendsto_nhds_unique hL' ((hZlim.sub tendsto_const_nhds).sub tendsto_const_nhds)
 
