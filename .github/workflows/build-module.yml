@@ -27,6 +27,14 @@
 # SIDEExplicitFormula/Window/ by name (out/part_one_modules.txt, out/build_part_one.log, out/build_part_one_exit.txt), part two the target
 # as before; where part one does not complete under the hold, part two is not run and part one's exit stands as the build's. The memory
 # log and the build's times mark each part. With the restore on, the build is one part, as before.
+# From b810 ((R420)(4), the route [T](2)(ii) of relay data/b810_source_build.txt): with the restore off, a part that the memory logger
+# stops is run again in the same build directory, within the same run, once no lake or lean process stands and the logger's first sample
+# after the stop reads free memory at or above the hold; a lock file lake leaves under .lake is removed first and named. The restarts of
+# one run are capped by RESTART_CAP, 6; each attempt's log is kept under its own name (out/<log>.attempt<k>.log, the last attempt's copied
+# to out/<log>.log), and each attempt, each stop, each restart and a stop at the cap (END STOPPED) is a line of the memory log and of the
+# build's times, with their count in out/restarts.txt. A build completed under the hold is one whose last pass, lake build of the whole
+# target, exits 0 with no stop during it; it writes COMPLETED UNDER THE HOLD to the memory log, and each test of whether the build
+# completed reads that line with no STOP line after it. With the restore on, the build is one part with no restart, as before.
 name: build-module
 
 on:
@@ -64,6 +72,7 @@ jobs:
     timeout-minutes: 300
     env:
       HOLD_MB: "2560"
+      RESTART_CAP: "6"
       TARGET: ${{ inputs.target }}
       RESTORE: ${{ inputs.restore }}
       PLANTED: ${{ inputs.planted || 'off' }}
@@ -173,6 +182,61 @@ jobs:
           ) &
           LOGGER=$!
           set +e
+          RESTARTS=0
+          if [ "$RESTORE" = "off" ]; then CAP="$RESTART_CAP"; else CAP=0; fi
+          run_part() {
+            word="$1"; stem="$2"; shift 2
+            k=0
+            while true; do
+              k=$((k+1))
+              before=$(grep -c '^STOP ' out/mem.log)
+              echo "ATTEMPT $word $k $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/mem.log
+              echo "part $word attempt $k start $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/build_times.txt
+              lake build "$@" > "out/$stem.attempt$k.log" 2>&1
+              rc=$?
+              after=$(grep -c '^STOP ' out/mem.log)
+              stops=$((after-before))
+              job=$(grep -oE '\[[0-9]+/[0-9]+\]' "out/$stem.attempt$k.log" | tail -n 1)
+              cp "out/$stem.attempt$k.log" "out/$stem.log"
+              echo "part $word attempt $k end $(date -u +%Y-%m-%dT%H:%M:%SZ) exit $rc stops $stops job ${job:-none}" >> out/build_times.txt
+              if [ "$stops" -eq 0 ]; then
+                echo "$rc" > "out/${stem}_exit.txt"
+                return 0
+              fi
+              last=$(grep '^STOP ' out/mem.log | tail -n 1)
+              if [ "$RESTARTS" -ge "$CAP" ]; then
+                echo "END STOPPED part $word attempt $k $(date -u +%Y-%m-%dT%H:%M:%SZ) restarts $RESTARTS of cap $CAP job ${job:-none} ; $last" >> out/mem.log
+                echo "END STOPPED part $word attempt $k $(date -u +%Y-%m-%dT%H:%M:%SZ) restarts $RESTARTS of cap $CAP job ${job:-none} ; $last" >> out/build_times.txt
+                if [ "$rc" = "0" ]; then rc=143; fi
+                echo "$rc" > "out/${stem}_exit.txt"
+                return 1
+              fi
+              w=0
+              while true; do
+                busy=0
+                if pgrep -x lake > /dev/null || pgrep -x lean > /dev/null; then busy=1; fi
+                avail=$(awk '/^STOP /{v=""} /^[0-9][^ ]* avail_mb=/{split($2,a,"="); v=a[2]} END{print (v=="" ? 0 : v+0)}' out/mem.log)
+                if [ "$busy" = "0" ] && [ "$avail" -ge "$HOLD_MB" ]; then break; fi
+                w=$((w+1))
+                if [ "$w" -ge 6 ]; then pkill -9 -x lake || true; pkill -9 -x lean || true; fi
+                if [ "$w" -ge 120 ]; then
+                  echo "END STOPPED part $word attempt $k $(date -u +%Y-%m-%dT%H:%M:%SZ) the wait for free memory above the hold timed out, avail_mb=$avail busy $busy ; $last" >> out/mem.log
+                  echo "END STOPPED part $word attempt $k $(date -u +%Y-%m-%dT%H:%M:%SZ) the wait for free memory above the hold timed out, avail_mb=$avail busy $busy" >> out/build_times.txt
+                  if [ "$rc" = "0" ]; then rc=143; fi
+                  echo "$rc" > "out/${stem}_exit.txt"
+                  return 1
+                fi
+                sleep 5
+              done
+              for f in $(find .lake -maxdepth 2 -type f -name '*.lock' 2> /dev/null); do
+                rm -f "$f"
+                echo "LOCK REMOVED $f before restart $((RESTARTS+1))" >> out/build_times.txt
+              done
+              RESTARTS=$((RESTARTS+1))
+              echo "RESTART $RESTARTS $(date -u +%Y-%m-%dT%H:%M:%SZ) avail_mb=$avail part $word after attempt $k, its job ${job:-none} ; $last" >> out/mem.log
+              echo "RESTART $RESTARTS $(date -u +%Y-%m-%dT%H:%M:%SZ) avail_mb=$avail part $word after attempt $k, its job ${job:-none} ; $last" >> out/build_times.txt
+            done
+          }
           echo "build start $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/build_times.txt
           if [ "$RESTORE" = "off" ]; then
             : > out/part_one_modules.txt
@@ -185,15 +249,14 @@ jobs:
             echo "part one start $(date -u +%Y-%m-%dT%H:%M:%SZ) modules $(wc -l < out/part_one_modules.txt)" >> out/build_times.txt
             echo "PART ONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/mem.log
             if [ -s out/part_one_modules.txt ]; then
-              lake build $(cat out/part_one_modules.txt) > out/build_part_one.log 2>&1
-              echo "$?" > out/build_part_one_exit.txt
+              run_part one build_part_one $(cat out/part_one_modules.txt)
             else
               echo "part one: no module of the target outside the folder" > out/build_part_one.log
               echo "0" > out/build_part_one_exit.txt
             fi
             echo "part one end $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/build_times.txt
           fi
-          if [ -f out/build_part_one_exit.txt ] && { [ "$(cat out/build_part_one_exit.txt)" != "0" ] || grep -q '^STOP ' out/mem.log; }; then
+          if [ -f out/build_part_one_exit.txt ] && { [ "$(cat out/build_part_one_exit.txt)" != "0" ] || grep -q '^END STOPPED ' out/mem.log; }; then
             echo "NOT RUN: part one did not complete under the hold, its exit $(cat out/build_part_one_exit.txt)" > out/build.log
             cp out/build_part_one_exit.txt out/build_exit.txt
           else
@@ -201,9 +264,13 @@ jobs:
               echo "PART TWO $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/mem.log
               echo "part two start $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/build_times.txt
             fi
-            lake build $TARGET > out/build.log 2>&1
-            echo "$?" > out/build_exit.txt
+            if [ -f out/build_part_one_exit.txt ]; then pw=two; else pw=whole; fi
+            if run_part "$pw" build $TARGET && [ "$(cat out/build_exit.txt)" = "0" ]; then
+              echo "COMPLETED UNDER THE HOLD $(date -u +%Y-%m-%dT%H:%M:%SZ) restarts $RESTARTS of cap $CAP" >> out/mem.log
+              echo "COMPLETED UNDER THE HOLD $(date -u +%Y-%m-%dT%H:%M:%SZ) restarts $RESTARTS of cap $CAP" >> out/build_times.txt
+            fi
           fi
+          echo "stops $(grep -c '^STOP ' out/mem.log) ; restarts $RESTARTS of cap $CAP ; ended stopped $(grep -c '^END STOPPED ' out/mem.log) ; completed $(grep -c '^COMPLETED UNDER THE HOLD ' out/mem.log)" > out/restarts.txt
           echo "build end $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/build_times.txt
           kill "$LOGGER" || true
           awk -F'avail_mb=' '/avail_mb=/ {split($2,a," "); if (min=="" || a[1]+0<min) min=a[1]+0} END {print "LOW " min}' out/mem.log >> out/mem.log
@@ -213,7 +280,7 @@ jobs:
         id: built
         if: always()
         run: |
-          if [ "$(cat out/build_exit.txt)" = "0" ] && ! grep -q '^STOP ' out/mem.log; then ok=true; else ok=false; fi
+          if [ "$(cat out/build_exit.txt)" = "0" ] && awk '/^COMPLETED UNDER THE HOLD /{c=NR} /^STOP /{s=NR} END{exit !(c>0 && s<c)}' out/mem.log; then ok=true; else ok=false; fi
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
 
       - name: Look up the kernel cache's key before the save
@@ -259,7 +326,7 @@ jobs:
             esac
             echo "#print axioms $n" >> out/Axioms.lean
           done < print_targets.txt
-          if [ "$(cat out/build_exit.txt)" = "0" ] && ! grep -q '^STOP ' out/mem.log; then
+          if [ "$(cat out/build_exit.txt)" = "0" ] && awk '/^COMPLETED UNDER THE HOLD /{c=NR} /^STOP /{s=NR} END{exit !(c>0 && s<c)}' out/mem.log; then
             lake env lean out/Axioms.lean > out/axioms.txt 2>&1 || true
           else
             echo "NOT RUN: the build did not complete under the hold" > out/axioms.txt
@@ -271,7 +338,7 @@ jobs:
           mkdir -p probe
           if [ ! -f ChainProbe.lean ]; then
             echo "NOT RUN: no ChainProbe.lean at the ref" > probe/chainprobe_log.txt
-          elif [ "$(cat out/build_exit.txt)" = "0" ] && ! grep -q '^STOP ' out/mem.log; then
+          elif [ "$(cat out/build_exit.txt)" = "0" ] && awk '/^COMPLETED UNDER THE HOLD /{c=NR} /^STOP /{s=NR} END{exit !(c>0 && s<c)}' out/mem.log; then
             : > probe/ChainProbe.lean
             for m in $TARGET; do echo "import $m" >> probe/ChainProbe.lean; done
             cat ChainProbe.lean >> probe/ChainProbe.lean
@@ -286,7 +353,7 @@ jobs:
         run: |
           if [ ! -f CircuitClosure.lean ]; then
             echo "NOT RUN: no CircuitClosure.lean at the ref" > out/closure_log.txt
-          elif [ "$(cat out/build_exit.txt)" = "0" ] && ! grep -q '^STOP ' out/mem.log; then
+          elif [ "$(cat out/build_exit.txt)" = "0" ] && awk '/^COMPLETED UNDER THE HOLD /{c=NR} /^STOP /{s=NR} END{exit !(c>0 && s<c)}' out/mem.log; then
             : > out/Closure.lean
             for m in $TARGET; do echo "import $m" >> out/Closure.lean; done
             cat CircuitClosure.lean >> out/Closure.lean
