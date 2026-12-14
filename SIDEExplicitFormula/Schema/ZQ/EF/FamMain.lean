@@ -17,6 +17,9 @@ The definitions of Family.lean are used as they stand. A formula of a premise, p
 proves RH, GRH or any Hypothesis for any function.
 SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
 hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
+SINCE ACT b808 ((R418)(4)(c), [T](3), [T](5), design (A)): the explicit formula (`famZq_explicitFormula`) takes `famR Q 1 ≠ 0` beside
+the bundle; `familyBody_of_shape` keeps its words, the bundle now the eight fields that hold at every form, and its fourth clause takes the
+hypothesis from FamilyBody's own antecedent `famR Q 1 ≠ 0 → ...` (Family.lean :146); `familyBody_of_a_one_b_one` stands word for word.
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamCount
 import SIDEExplicitFormula.Schema.ZQ.FamLogDeriv
@@ -117,7 +120,7 @@ theorem famHfn_one_eq (k : ℝ → ℂ) : Hfn k 1 = paperFT k (-I / 2) := by
 /-- **[T](4) THE EXPLICIT FORMULA FOR THE FORM** at the edge `3/2 + n`: for `k ∈ C_c²` even,
 `famZeroSide (famZeroConfig Q hShape hE) k = poleTerm k − primeTermQ (famC Q) k + famArch Q k`. Main.lean :25's assembly at
 `c = 3/2 + n`. -/
-theorem famZq_explicitFormula {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
+theorem famZq_explicitFormula {Q : BinForm} (hShape : FamShape Q) (hQ1 : famR Q 1 ≠ 0) (n : ℕ) (hE : FamEdge Q (3 / 2 + n)) :
     FamExplicitFormula Q (famZeroConfig Q hShape hE) (famC Q) := by
   refine ⟨fun k hk hkc heven => ?_⟩
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
@@ -169,7 +172,7 @@ theorem famZq_explicitFormula {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE 
     have hz := famZqFn_ne_zero_of_edge_le hShape hE ((c : ℂ) + t * I) (by rw [hre]; exact hcE)
     rw [logDeriv_famXi hShape (by rw [hre]; linarith) (ZQ.EF.line_ne_one hc1 t) hz]
     ring
-  obtain ⟨M, hM0, hM⟩ := famNorm_logDeriv_zqFn_line_le hShape hE hcE
+  obtain ⟨M, hM0, hM⟩ := famNorm_logDeriv_zqFn_line_le hShape hQ1 hE hcE
   have iP : Integrable (fun t : ℝ => Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I)) :=
     GRHWeil.integrable_mul_of_decay_log hH1c hC0 hb1 hLzc hM0 le_rfl
       (fun t => by rw [zero_mul, add_zero]; exact hM t)
@@ -196,7 +199,7 @@ theorem famZq_explicitFormula {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE 
     congr 1
     exact integral_congr_ae (Eventually.of_forall fun t => (hrefl t).symm)
   -- the line of the coefficients
-  have ePr := famZq_prime_side_line hShape hE hk hkc (c := c) hcE
+  have ePr := famZq_prime_side_line hShape hQ1 hE hk hkc (c := c) hcE
   have h2 : (∫ t : ℝ, Hfn k (c + t * I) * (-logDeriv (famZqFn Q hShape) (c + t * I)))
       = -∫ t : ℝ, Hfn k ((c : ℂ) + t * I) * logDeriv (famZqFn Q hShape) ((c : ℂ) + t * I) := by
     rw [← integral_neg]
@@ -217,7 +220,7 @@ theorem famZq_explicitFormula {Q : BinForm} (hShape : FamShape Q) (n : ℕ) (hE 
   have earch := famArch_split Q hk hkc
   rw [← hl] at earch
   -- assemble
-  have hfull := famZq_full_line_identity hShape n hE hk hkc hc
+  have hfull := famZq_full_line_identity hShape hQ1 n hE hk hkc hc
   rw [hsplit, eG, eN] at hfull
   have hzero : famZeroSide (famZeroConfig Q hShape hE) k
       = ∑' ρ : (famZeroConfig Q hShape hE).carrier, ((famZeroConfig Q hShape hE).mult ρ : ℂ) * Hfn k ρ := rfl
@@ -237,7 +240,7 @@ theorem familyBody_of_shape : (Q : BinForm) → FamShape Q → FamilyBody Q := b
   unfold FamilyBody
   exact ⟨famZqFn Q hShape, famZeroConfig Q hShape hE, famZqFn_continuation hShape, famZeros_holds Q hShape hE,
     famCount_holds hShape n hE,
-    fun _ => ⟨famC Q, ⟨_, famZqFn_logDeriv_of_edge hShape hE⟩, famZq_explicitFormula hShape n hE⟩⟩
+    fun hQ1 => ⟨famC Q, ⟨_, famZqFn_logDeriv_of_edge hShape hQ1 hE⟩, famZq_explicitFormula hShape hQ1 n hE⟩⟩
 
 /-- **[T](5) of b802, THE THEOREM OF TIER 1 AGAIN** ((R414)(4)(d), b804 [T](5)): for every form `Q` of Family.lean with `a = 1` and
 `b = 1`, that is every `x² + xy + cy²` with `c ≥ 1`, the body of the family's statement holds; its statement v0.56's unaltered, now by

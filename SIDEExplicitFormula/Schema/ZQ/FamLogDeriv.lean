@@ -13,6 +13,11 @@ coefficients and a real `σ₁` with the series equal to `−Z'/Z` on `Re s ≥ 
 `famZqFn`; the definitions of Family.lean are used as they stand. Nothing here locates a zero or proves RH or GRH for any function.
 SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
 hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
+SINCE ACT b808 ((R418)(4)(c), [T](3), design (A)): the bundle no longer holds `r(1) ≥ 1`; the theorems whose proofs divide by `r(1)` or
+read the edge at the term at 1 take `famR Q 1 ≠ 0` beside the bundle (`famWt_tQ_le`, `famUt_sum_le`, `famZq_series`,
+`famZqFn_logDeriv_of_edge`, `exists_famLogDeriv`), where the leading value of FamLead.lean is 1 and the edge reads as at v0.59; the
+absolute convergence of the coefficients' series (`famC_summable`) keeps its words, since where `r(1) = 0` every coefficient is `0`
+(`famC_eq_zero_of_famR_one`).
 -/
 import SIDEExplicitFormula.Schema.ZQ.FamBound
 import SIDEExplicitFormula.Schema.ZQ.LogDeriv
@@ -34,6 +39,12 @@ termination_by n
 
 theorem famC_le_one (Q : BinForm) {n : ℕ} (h : n ≤ 1) : famC Q n = 0 := by
   rw [famC.eq_def, dif_pos h]
+
+/-- Where `r(1) = 0` the recursion divides by `0` and every coefficient is `0`. -/
+theorem famC_eq_zero_of_famR_one {Q : BinForm} (h : famR Q 1 = 0) (n : ℕ) : famC Q n = 0 := by
+  by_cases h0 : n ≤ 1
+  · exact famC_le_one Q h0
+  · rw [famC.eq_def, dif_neg h0, h, Nat.cast_zero, div_zero]
 
 theorem famC_eq {Q : BinForm} (h1 : (famR Q 1 : ℝ) ≠ 0) {n : ℕ} (hn : 2 ≤ n) :
     (famR Q 1 : ℝ) * famC Q n = (famR Q n : ℝ) * Real.log n - ∑ d ∈ n.properDivisors, famC Q d * (famR Q (n / d) : ℝ) := by
@@ -127,25 +138,30 @@ theorem famUt_sum_eq (Q : BinForm) (E : ℝ) (N : ℕ) :
     rw [famC_le_one Q h1, abs_zero, zero_div])
 
 /-- The terms of the series of `r` at `E` past the first, over `2 ≤ k < N`, sum to at most the tail at `E`. -/
-theorem famWt_tQ_le {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : 1 < E) (N : ℕ) :
+theorem famWt_tQ_le {Q : BinForm} (hShape : FamShape Q) (hQ1 : famR Q 1 ≠ 0) {E : ℝ} (hE : 1 < E) (N : ℕ) :
     ∑ k ∈ ZQ.tQ N, famWt Q E k ≤ famTail Q E := by
+  have hL := famLead_eq_one hQ1
   have e : ∑ k ∈ ZQ.tQ N, famWt Q E k = ∑ k ∈ ZQ.tQ N, famTailTerm Q E k := by
     refine Finset.sum_congr rfl (fun k hk => ?_)
     have h2 : 2 ≤ k := (Finset.mem_filter.mp hk).2
     have hk1 : k ≠ 1 := by omega
     unfold famWt famTailTerm
-    rw [if_neg hk1]
+    rw [hL, if_neg hk1, Nat.cast_one, Real.div_rpow zero_le_one (Nat.cast_nonneg _), Real.one_rpow, mul_one_div]
   rw [e]
   exact (famTailTerm_summable hShape hE).sum_le_tsum _ (fun i _ => famTailTerm_nonneg Q E i)
 
 /-- **The partial sums of the absolute series of `c` at an edge `E`**, bounded by `V/(r(1) − tail(E))` ([T](6)(iv)). -/
-theorem famUt_sum_le {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E) (hv : Summable (famVt Q E))
+theorem famUt_sum_le {Q : BinForm} (hShape : FamShape Q) (hQ1 : famR Q 1 ≠ 0) {E : ℝ} (hE : FamEdge Q E)
+    (hv : Summable (famVt Q E))
     (N : ℕ) : ∑ n ∈ Finset.range N, famUt Q E n ≤ (∑' k, famVt Q E k) / ((famR Q 1 : ℝ) - famTail Q E) := by
-  have h1 : (1 : ℝ) ≤ famR Q 1 := by exact_mod_cast famR_one_pos hShape
-  have hpos : 0 < (famR Q 1 : ℝ) - famTail Q E := sub_pos.mpr hE.2
+  have h1 : (1 : ℝ) ≤ famR Q 1 := by exact_mod_cast famR_one_pos hQ1
+  have hE2 : famTail Q E < (famR Q 1 : ℝ) := by
+    have h := hE.2
+    rwa [famLead_eq_one hQ1] at h
+  have hpos : 0 < (famR Q 1 : ℝ) - famTail Q E := sub_pos.mpr hE2
   rw [le_div_iff₀ hpos]
   have hS : 0 ≤ ∑ n ∈ Finset.range N, famUt Q E n := Finset.sum_nonneg (fun n _ => famUt_nonneg Q E n)
-  have hT := famWt_tQ_le hShape hE.1 N
+  have hT := famWt_tQ_le hShape hQ1 hE.1 N
   have hV : ∑ n ∈ ZQ.tQ N, famVt Q E n ≤ ∑' k, famVt Q E k := hv.sum_le_tsum _ (fun i _ => famVt_nonneg Q E i)
   have h1' : ∑ n ∈ ZQ.tQ N, (famR Q 1 : ℝ) * famUt Q E n
       ≤ ∑ n ∈ ZQ.tQ N, (famVt Q E n + ∑ d ∈ n.properDivisors, famUt Q E d * famWt Q E (n / d)) :=
@@ -207,9 +223,17 @@ theorem famVt_summable {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : 1 < E
 /-- **The series of `c` converges absolutely on `Re s ≥ E`**, for an edge `E`. -/
 theorem famC_summable {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E) {s : ℂ} (hs : E ≤ s.re) :
     LSeriesSummable (famCc Q) s := by
+  by_cases hQ0 : famR Q 1 = 0
+  · show Summable (LSeries.term (famCc Q) s)
+    refine summable_zero.congr (fun n => ?_)
+    by_cases hn : n = 0
+    · rw [hn, LSeries.term_zero]
+    · rw [LSeries.term_of_ne_zero hn]
+      show (0 : ℂ) = ((famC Q n : ℝ) : ℂ) / (n : ℂ) ^ s
+      rw [famC_eq_zero_of_famR_one hQ0 n, Complex.ofReal_zero, zero_div]
   have h0 : LSeriesSummable (famCc Q) ((E : ℝ) : ℂ) := by
     refine Summable.of_norm ((summable_of_sum_range_le (famUt_nonneg Q E)
-      (famUt_sum_le hShape hE (famVt_summable hShape hE.1))).congr (fun n => ?_))
+      (famUt_sum_le hShape hQ0 hE (famVt_summable hShape hE.1))).congr (fun n => ?_))
     show famUt Q E n = ‖LSeries.term (famCc Q) ((E : ℝ) : ℂ) n‖
     rw [LSeries.norm_term_eq, Complex.ofReal_re]
     by_cases hn : n = 0
@@ -235,9 +259,10 @@ theorem famConv_eq {Q : BinForm} (h1 : (famR Q 1 : ℝ) ≠ 0) {n : ℕ} (hn : n
     exact Finset.sum_congr rfl (fun p _ => by rw [Complex.ofReal_mul, Complex.ofReal_natCast])
   rw [e, famC_conv h1 hn, Complex.ofReal_mul, Complex.natCast_log, Complex.ofReal_natCast, mul_comm]
 
-theorem famZq_series {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E) {s : ℂ} (hs : E ≤ s.re) :
+theorem famZq_series {Q : BinForm} (hShape : FamShape Q) (hQ1 : famR Q 1 ≠ 0) {E : ℝ} (hE : FamEdge Q E) {s : ℂ}
+    (hs : E ≤ s.re) :
     LSeries (famCc Q) s * LSeries (famAc Q) s = LSeries (LSeries.logMul (famAc Q)) s := by
-  have h1 : (1 : ℝ) ≤ famR Q 1 := by exact_mod_cast famR_one_pos hShape
+  have h1 : (1 : ℝ) ≤ famR Q 1 := by exact_mod_cast famR_one_pos hQ1
   have hA : LSeriesSummable (famAc Q) s := hShape.fam_summable s (by linarith [hE.1])
   rw [← LSeries_convolution' (famC_summable hShape hE hs) hA]
   exact LSeries_congr (fun hn => famConv_eq (by linarith : (0 : ℝ) < famR Q 1).ne' hn) s
@@ -252,24 +277,24 @@ theorem famDeriv {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : 1 < E) {s :
   rw [h.deriv_eq, LSeries_deriv (famA_abscissa hShape hE hs)]
 
 /-- **THE SERIES AT AN EDGE**: for an edge `E`, `Σ c(n) n^{−s} = −Z'(s)/Z(s)` on `Re s ≥ E`. -/
-theorem famZqFn_logDeriv_of_edge {Q : BinForm} (hShape : FamShape Q) {E : ℝ} (hE : FamEdge Q E) :
+theorem famZqFn_logDeriv_of_edge {Q : BinForm} (hShape : FamShape Q) (hQ1 : famR Q 1 ≠ 0) {E : ℝ} (hE : FamEdge Q E) :
     ∀ s : ℂ, E ≤ s.re → LSeries (fun n => (famC Q n : ℂ)) s = -(deriv (famZqFn Q hShape) s / famZqFn Q hShape s) := by
   intro s hs
   show LSeries (famCc Q) s = _
   have h0 := famZqFn_ne_zero_of_edge_le hShape hE s hs
   have hA : famZqFn Q hShape s = LSeries (famAc Q) s := famZqFn_agrees hShape s (by linarith [hE.1])
   have e : deriv (famZqFn Q hShape) s / famZqFn Q hShape s = -LSeries (famCc Q) s := by
-    rw [famDeriv hShape hE.1 hs, ← famZq_series hShape hE hs, ← hA, neg_div, mul_div_assoc, div_self h0, mul_one]
+    rw [famDeriv hShape hE.1 hs, ← famZq_series hShape hQ1 hE hs, ← hA, neg_div, mul_div_assoc, div_self h0, mul_one]
   rw [e, neg_neg]
 
 /-- **THE ACT'S ONE TARGET STATEMENT** ((R408)(4)(b), [T](3)): for every form `Q` of Family.lean with `a = 1` and `b = 1`, that is every
 `x² + xy + cy²` with `c ≥ 1`, there are real coefficients `c(n)` and a real `σ₁` such that at every `s` with `Re s ≥ σ₁` the series of
 `c(n)/n^s` is minus the derivative of `famZqFn Q` at `s` over `famZqFn Q s`. The coefficients are `famC Q`; `σ₁` is an edge. -/
-theorem exists_famLogDeriv : (Q : BinForm) → (hShape : FamShape Q) → ∃ c : ℕ → ℝ, ∃ σ₁ : ℝ, ∀ s : ℂ, σ₁ ≤ s.re →
-    LSeries (fun n => (c n : ℂ)) s = -(deriv (famZqFn Q hShape) s / famZqFn Q hShape s) := by
-  intro Q hShape
+theorem exists_famLogDeriv : (Q : BinForm) → (hShape : FamShape Q) → famR Q 1 ≠ 0 → ∃ c : ℕ → ℝ, ∃ σ₁ : ℝ, ∀ s : ℂ,
+    σ₁ ≤ s.re → LSeries (fun n => (c n : ℂ)) s = -(deriv (famZqFn Q hShape) s / famZqFn Q hShape s) := by
+  intro Q hShape hQ1
   obtain ⟨E, hE⟩ := exists_famEdge Q hShape
-  exact ⟨famC Q, E, famZqFn_logDeriv_of_edge hShape hE⟩
+  exact ⟨famC Q, E, famZqFn_logDeriv_of_edge hShape hQ1 hE⟩
 
 end ZQFamily
 end Schema

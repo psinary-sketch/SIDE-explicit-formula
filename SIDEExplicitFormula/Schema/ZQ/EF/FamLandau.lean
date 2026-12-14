@@ -13,6 +13,9 @@ zeros' disc has radius `(22/25)(91/50)(1 + n)`; the partial fraction holds on th
 `famLandau_norm_add_le`, `famZq_norm_le_famA`). Nothing here locates a zero or proves RH or GRH for any function.
 SINCE ACT b804 ((R414)(4)(e), [T](3)): the statements here take the bundle `FamShape Q` (FamShape.lean) in place of the pair of
 hypotheses that the coefficients a and b are 1; each proof is v0.56's with the bundle handed on where the pair was.
+SINCE ACT b808 ((R418)(4)(c), [T](3), [T](7)(v)): the lower bound at the centre reads `(r(m) − tail)/m^{2+n}` with `m = famLead Q`
+(FamLead.lean), from `famZqFn_norm_ge` as FamBound.lean now states it; the statements stand as they were and need no hypothesis that the
+form represents 1.
 -/
 import SIDEExplicitFormula.Schema.ZQ.EF.FamXi
 import SIDEExplicitFormula.Schema.ZQ.EF.Landau
@@ -127,8 +130,9 @@ theorem famZq_logDeriv_partial_fraction {Q : BinForm} (hShape : FamShape Q) (n :
           ≤ C * Real.log (|t| + 3) := by
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   obtain ⟨M₀, hM₀0, hM₀⟩ := famA_growth hShape n hE
-  set δ : ℝ := (famR Q 1 : ℝ) - famTail Q (3 / 2 + n) with hδ
-  have hδ0 : 0 < δ := sub_pos.mpr hE.2
+  have hmp : (0 : ℝ) < (famLead Q : ℝ) ^ (2 + (n : ℝ)) := Real.rpow_pos_of_pos (famLead_pos_real Q) _
+  set δ : ℝ := ((famR Q (famLead Q) : ℝ) - famTail Q (3 / 2 + n)) / (famLead Q : ℝ) ^ (2 + (n : ℝ)) with hδ
+  have hδ0 : 0 < δ := div_pos (sub_pos.mpr hE.2) hmp
   have hδne : δ ≠ 0 := hδ0.ne'
   set K : ℝ := M₀ / δ + 1 with hK
   have hK1 : 1 ≤ K := by
@@ -159,7 +163,11 @@ theorem famZq_logDeriv_partial_fraction {Q : BinForm} (hShape : FamShape Q) (n :
   refine ⟨(44795000 * 50 / 91) * D, mul_pos (by norm_num) hD0, fun t ht => ?_⟩
   set s₀ : ℂ := ((2 + (n : ℝ) : ℝ) : ℂ) + t * I with hs₀
   have hs₀re : s₀.re = 2 + (n : ℝ) := by simp [hs₀]
-  have hlow : δ ≤ ‖famZqFn Q hShape s₀‖ := famZqFn_norm_ge hShape hE.1 s₀ (by rw [hs₀re]; linarith)
+  have hlow : δ ≤ ‖famZqFn Q hShape s₀‖ := by
+    have h := famZqFn_norm_ge hShape hE.1 s₀ (by rw [hs₀re]; linarith)
+    rw [hs₀re] at h
+    rw [hδ, div_le_iff₀ hmp, mul_comm]
+    exact h
   have hzs₀ : famZqFn Q hShape s₀ ≠ 0 := famZqFn_ne_zero_of_edge_le hShape hE s₀ (by rw [hs₀re]; linarith)
   have hfa : AnalyticOnNhd ℂ (famZqFn Q hShape) (Metric.closedBall s₀ R0) := by
     intro w hw
