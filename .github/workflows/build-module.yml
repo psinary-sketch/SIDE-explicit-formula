@@ -35,6 +35,12 @@
 # build's times, with their count in out/restarts.txt. A build completed under the hold is one whose last pass, lake build of the whole
 # target, exits 0 with no stop during it; it writes COMPLETED UNDER THE HOLD to the memory log, and each test of whether the build
 # completed reads that line with no STOP line after it. With the restore on, the build is one part with no restart, as before.
+# From b810, its second trial (route [T](2)(i) beside (ii), relay data/b810_source_build.txt, after run 49237776631 stopped seven times with
+# the same heavy modules ready at each stop): with the restore off, part one no longer takes the target's modules outside the Window folder
+# by name; it builds the closure of the target, read from the import lines of the source at the ref, in its topological order, PART_SIZE
+# modules at a time (out/order.txt, out/chunks.txt, each chunk's attempts under out/part_one/, all of them joined in out/build_part_one.log),
+# so that no more than PART_SIZE modules are ready to lake at once; a chunk that the logger stops is run again one module at a time, each a
+# restart within the same cap. Part two and the restore on are as above.
 name: build-module
 
 on:
@@ -73,6 +79,7 @@ jobs:
     env:
       HOLD_MB: "2560"
       RESTART_CAP: "6"
+      PART_SIZE: "4"
       TARGET: ${{ inputs.target }}
       RESTORE: ${{ inputs.restore }}
       PLANTED: ${{ inputs.planted || 'off' }}
@@ -185,8 +192,9 @@ jobs:
           RESTARTS=0
           if [ "$RESTORE" = "off" ]; then CAP="$RESTART_CAP"; else CAP=0; fi
           run_part() {
-            word="$1"; stem="$2"; shift 2
-            k=0
+            local word="$1" stem="$2" split="$3"
+            shift 3
+            local k=0 rc before after stops job last w busy f m r
             while true; do
               k=$((k+1))
               before=$(grep -c '^STOP ' out/mem.log)
@@ -233,28 +241,94 @@ jobs:
                 echo "LOCK REMOVED $f before restart $((RESTARTS+1))" >> out/build_times.txt
               done
               RESTARTS=$((RESTARTS+1))
+              if [ "$split" = "1" ] && [ "$#" -gt 1 ]; then
+                echo "RESTART $RESTARTS $(date -u +%Y-%m-%dT%H:%M:%SZ) avail_mb=$avail part $word after attempt $k, its job ${job:-none}, its $# modules one at a time ; $last" >> out/mem.log
+                echo "RESTART $RESTARTS $(date -u +%Y-%m-%dT%H:%M:%SZ) avail_mb=$avail part $word after attempt $k, its job ${job:-none}, its $# modules one at a time ; $last" >> out/build_times.txt
+                for m in "$@"; do
+                  if ! run_part "$word.$m" "$stem.$m" 0 "$m"; then
+                    cp "out/$stem.${m}_exit.txt" "out/${stem}_exit.txt"
+                    return 1
+                  fi
+                  r=$(cat "out/$stem.${m}_exit.txt")
+                  if [ "$r" != "0" ]; then
+                    echo "$r" > "out/${stem}_exit.txt"
+                    return 0
+                  fi
+                done
+                echo "0" > "out/${stem}_exit.txt"
+                return 0
+              fi
               echo "RESTART $RESTARTS $(date -u +%Y-%m-%dT%H:%M:%SZ) avail_mb=$avail part $word after attempt $k, its job ${job:-none} ; $last" >> out/mem.log
               echo "RESTART $RESTARTS $(date -u +%Y-%m-%dT%H:%M:%SZ) avail_mb=$avail part $word after attempt $k, its job ${job:-none} ; $last" >> out/build_times.txt
             done
           }
           echo "build start $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/build_times.txt
           if [ "$RESTORE" = "off" ]; then
-            : > out/part_one_modules.txt
-            for m in $TARGET; do
-              case "$m" in
-                SIDEExplicitFormula.Window.*) ;;
-                *) echo "$m" >> out/part_one_modules.txt ;;
-              esac
-            done
-            echo "part one start $(date -u +%Y-%m-%dT%H:%M:%SZ) modules $(wc -l < out/part_one_modules.txt)" >> out/build_times.txt
+            mkdir -p out/part_one
+            python3 - > out/order_log.txt 2>&1 <<'ORDER'
+          import os, re
+          PRE = ('SIDEExplicitFormula', 'Zeta23', 'Lc', 'Hadamard', 'FunctionsOfOneComplexVariable')
+          IMP = re.compile(r'^(?:public\s+|private\s+)?(?:meta\s+)?import\s+(?:all\s+)?(.*)$')
+          def path(m):
+              for base in ('', 'Vendored/Bulka/'):
+                  p = base + m.replace('.', '/') + '.lean'
+                  if os.path.isfile(p):
+                      return p
+              return None
+          deps, todo = {}, os.environ['TARGET'].split()
+          while todo:
+              m = todo.pop()
+              if m in deps:
+                  continue
+              p = path(m)
+              if p is None:
+                  raise SystemExit('no file for the module ' + m)
+              ds = []
+              for l in open(p, encoding='utf-8', errors='replace').read().replace('\r', '').split('\n'):
+                  mm = IMP.match(l)
+                  if mm:
+                      for tok in mm.group(1).split('--')[0].split():
+                          if tok.split('.')[0] in PRE and path(tok):
+                              ds.append(tok)
+              deps[m] = ds
+              todo.extend(ds)
+          order, done, rem, widths = [], set(), dict(deps), []
+          while rem:
+              ready = sorted(m for m, ds in rem.items() if all(d in done for d in ds))
+              if not ready:
+                  raise SystemExit('a cycle among %d modules' % len(rem))
+              widths.append(len(ready))
+              for m in ready:
+                  order.append(m)
+                  done.add(m)
+                  del rem[m]
+          open('out/order.txt', 'w', newline='\n').write('\n'.join(order) + '\n')
+          print('the closure of the target %d modules, in %d layers, the widest %d' % (len(order), len(widths), max(widths)))
+          ORDER
+            mapfile -t ORDER < out/order.txt
+            echo "part one start $(date -u +%Y-%m-%dT%H:%M:%SZ) modules ${#ORDER[@]} by the topological order, $PART_SIZE at a time ; $(cat out/order_log.txt)" >> out/build_times.txt
             echo "PART ONE $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/mem.log
-            if [ -s out/part_one_modules.txt ]; then
-              run_part one build_part_one $(cat out/part_one_modules.txt)
+            if [ "${#ORDER[@]}" -eq 0 ]; then
+              echo "part one: no order read: $(cat out/order_log.txt)" > out/build_part_one.log
+              echo "2" > out/build_part_one_exit.txt
             else
-              echo "part one: no module of the target outside the folder" > out/build_part_one.log
-              echo "0" > out/build_part_one_exit.txt
+              j=0
+              rc1=0
+              for ((i=0; i<${#ORDER[@]}; i+=PART_SIZE)); do
+                j=$((j+1))
+                c=$(printf 'c%03d' "$j")
+                echo "$c ${ORDER[*]:i:PART_SIZE}" >> out/chunks.txt
+                if ! run_part "one.$c" "part_one/$c" 1 "${ORDER[@]:i:PART_SIZE}"; then
+                  rc1=$(cat "out/part_one/${c}_exit.txt")
+                  break
+                fi
+                rc1=$(cat "out/part_one/${c}_exit.txt")
+                if [ "$rc1" != "0" ]; then break; fi
+              done
+              for f in $(ls -tr out/part_one/*.attempt*.log); do cat "$f"; done > out/build_part_one.log
+              echo "$rc1" > out/build_part_one_exit.txt
             fi
-            echo "part one end $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/build_times.txt
+            echo "part one end $(date -u +%Y-%m-%dT%H:%M:%SZ) chunks $j" >> out/build_times.txt
           fi
           if [ -f out/build_part_one_exit.txt ] && { [ "$(cat out/build_part_one_exit.txt)" != "0" ] || grep -q '^END STOPPED ' out/mem.log; }; then
             echo "NOT RUN: part one did not complete under the hold, its exit $(cat out/build_part_one_exit.txt)" > out/build.log
@@ -265,7 +339,7 @@ jobs:
               echo "part two start $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> out/build_times.txt
             fi
             if [ -f out/build_part_one_exit.txt ]; then pw=two; else pw=whole; fi
-            if run_part "$pw" build $TARGET && [ "$(cat out/build_exit.txt)" = "0" ]; then
+            if run_part "$pw" build 0 $TARGET && [ "$(cat out/build_exit.txt)" = "0" ]; then
               echo "COMPLETED UNDER THE HOLD $(date -u +%Y-%m-%dT%H:%M:%SZ) restarts $RESTARTS of cap $CAP" >> out/mem.log
               echo "COMPLETED UNDER THE HOLD $(date -u +%Y-%m-%dT%H:%M:%SZ) restarts $RESTARTS of cap $CAP" >> out/build_times.txt
             fi
