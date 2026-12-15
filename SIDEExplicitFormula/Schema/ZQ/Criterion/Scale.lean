@@ -239,7 +239,15 @@ theorem scCount (Z : FamConfig) {N : ℕ} (hN : N ≠ 0) (hE : 2 * Z.edge - 1 �
     B321.HCount (scConfig Z N hN hE) ((N : ℝ) * ((N : ℝ) + 1) * A₀) := by
   obtain ⟨hA, hNc⟩ := hc
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hN
-  refine ⟨by nlinarith, fun t => ?_⟩
+  have hNN : (1 : ℝ) ≤ (N : ℝ) * ((N : ℝ) + 1) := by
+    first
+      | exact one_le_mul_of_one_le_of_one_le hN1 (by linarith)
+      | nlinarith [mul_le_mul hN1 (show (1 : ℝ) ≤ (N : ℝ) + 1 by linarith) zero_le_one (by linarith)]
+  have hA0 : (1 : ℝ) ≤ (N : ℝ) * ((N : ℝ) + 1) * A₀ := by
+    first
+      | exact one_le_mul_of_one_le_of_one_le hNN hA
+      | nlinarith [mul_le_mul_of_nonneg_left hA (by linarith : (0 : ℝ) ≤ (N : ℝ) * ((N : ℝ) + 1))]
+  refine ⟨hA0, fun t => ?_⟩
   rw [scConfig_N, show (N : ℝ) * (t + 1) = (N : ℝ) * t + N by ring, famN_range, Nat.cast_sum]
   calc ∑ j ∈ Finset.range N, (famN Z ((N : ℝ) * t + j) ((N : ℝ) * t + j + 1) : ℝ)
       ≤ ∑ _j ∈ Finset.range N, A₀ * (((N : ℝ) + 1) * Real.log (|t| + 3)) := by
