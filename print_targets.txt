@@ -2685,3 +2685,8 @@ SIDEExplicitFormula.Schema.ZQFamily.fam_pc_no_offline
 SIDEExplicitFormula.Schema.ZQFamily.fam_pc_nonneg
 SIDEExplicitFormula.Schema.ZQFamily.fam_pc_no_negative
 SIDEExplicitFormula.Schema.ZQFamily.fam_pc_criterion
+SIDEExplicitFormula.Schema.ZQFamily.fam_weil_criterion
+SIDEExplicitFormula.Schema.ZQFamily.fam_criterion_of_represents_one
+SIDEExplicitFormula.Schema.ZQFamily.famR_control_one_ne_zero
+SIDEExplicitFormula.Schema.ZQFamily.fam_control_offline
+SIDEExplicitFormula.Schema.ZQFamily.fam_criterion_control
