@@ -2676,3 +2676,12 @@ SIDEExplicitFormula.Schema.ZQFamily.dilN_hasCompactSupport
 SIDEExplicitFormula.Schema.ZQFamily.dilN_weilTest
 SIDEExplicitFormula.Schema.ZQFamily.dilN_classK
 SIDEExplicitFormula.Schema.ZQFamily.scConfig_sum
+SIDEExplicitFormula.Schema.ZQFamily.fam_detector
+SIDEExplicitFormula.Schema.ZQFamily.fam_online_nonneg
+SIDEExplicitFormula.Schema.ZQFamily.fam_config_criterion
+SIDEExplicitFormula.Schema.ZQFamily.fam_pc_online
+SIDEExplicitFormula.Schema.ZQFamily.fam_pc_count
+SIDEExplicitFormula.Schema.ZQFamily.fam_pc_no_offline
+SIDEExplicitFormula.Schema.ZQFamily.fam_pc_nonneg
+SIDEExplicitFormula.Schema.ZQFamily.fam_pc_no_negative
+SIDEExplicitFormula.Schema.ZQFamily.fam_pc_criterion
