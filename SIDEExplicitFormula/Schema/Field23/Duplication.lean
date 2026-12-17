@@ -136,7 +136,11 @@ theorem digamma_re_dup (r : ℝ) :
   have hre := congrArg Complex.re h
   have e3 : (2 * digamma (1 / 2 + I * (r : ℂ)) - 2 * ((Real.log 2 : ℝ) : ℂ)).re =
       2 * (digamma (1 / 2 + I * r)).re - 2 * Real.log 2 := by
-    rw [sub_re, re_ofNat_mul, re_ofNat_mul, ofReal_re]
+    first
+      | (simp [sub_re, mul_re]; done)
+      | (rw [sub_re, mul_re, mul_re]; simp)
+      | (simp [sub_re, mul_re, ofReal_re, ofReal_im]; ring)
+      | simp
   rw [add_re, e3] at hre
   exact hre
 

@@ -74,8 +74,11 @@ theorem gammaBracket_chi23 (r : ℝ) :
     push_cast
     ring
   rw [e]
-  push_cast
-  ring
+  first
+    | (push_cast; ring)
+    | (norm_num; ring)
+    | (simp; ring)
+    | ring
 
 /-! ## (i) The brackets -/
 
@@ -127,6 +130,9 @@ theorem integrable_paperFT_mul_digamma_re {k : ℝ → ℂ} (hk : ContDiff ℝ 2
   have h5 := abs_add_le ((digamma (g r)).re) c
   linarith
 
+theorem re_quarter (a : ℝ) (r : ℝ) : (((a : ℝ) : ℂ) + I * r / 2).re = a := by
+  simp
+
 theorem im_quarter_le (a : ℝ) (r : ℝ) : |(((a : ℝ) : ℂ) + I * r / 2).im| ≤ |r| := by
   have e : (((a : ℝ) : ℂ) + I * r / 2).im = r / 2 := by simp
   rw [e, abs_div, abs_two]
@@ -135,8 +141,10 @@ theorem im_quarter_le (a : ℝ) (r : ℝ) : |(((a : ℝ) : ℂ) + I * r / 2).im|
 /-- ζ's archimedean integrand is integrable. -/
 theorem integrable_paperFT_gammaBracket {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k) :
     Integrable (fun r : ℝ => paperFT k r * (Zeta23.EF.gammaBracket r : ℂ)) := by
-  have h := integrable_paperFT_mul_digamma_re hk hkc (g := fun r : ℝ => (((1 / 4 : ℝ) : ℝ) : ℂ) + I * r / 2) (by fun_prop)
-    (fun r => by norm_num) (fun r => by norm_num) (fun r => im_quarter_le (1 / 4) r) (-Real.log Real.pi)
+  have h := integrable_paperFT_mul_digamma_re hk hkc (g := fun r : ℝ => (((1 / 4 : ℝ) : ℝ) : ℂ) + I * r / 2)
+    (by first | fun_prop | continuity | exact continuous_const.add ((continuous_const.mul Complex.continuous_ofReal).div_const 2))
+    (fun r => (re_quarter (1 / 4) r).symm.le) (fun r => (re_quarter (1 / 4) r).le.trans (by norm_num))
+    (fun r => im_quarter_le (1 / 4) r) (-Real.log Real.pi)
   refine h.congr (Filter.Eventually.of_forall fun r => ?_)
   have e : (((1 / 4 : ℝ) : ℝ) : ℂ) + I * r / 2 = 1 / 4 + I * r / 2 := by push_cast; ring
   simp only [Zeta23.EF.gammaBracket, e, sub_eq_add_neg]
@@ -144,8 +152,10 @@ theorem integrable_paperFT_gammaBracket {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k
 /-- The character's archimedean integrand is integrable. -/
 theorem integrable_paperFT_gammaBracket_chi23 {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k) :
     Integrable (fun r : ℝ => paperFT k r * (gammaBracket_chi chi23 r : ℂ)) := by
-  have h := integrable_paperFT_mul_digamma_re hk hkc (g := fun r : ℝ => (((3 / 4 : ℝ) : ℝ) : ℂ) + I * r / 2) (by fun_prop)
-    (fun r => by norm_num) (fun r => by norm_num) (fun r => im_quarter_le (3 / 4) r) (Real.log (23 / Real.pi))
+  have h := integrable_paperFT_mul_digamma_re hk hkc (g := fun r : ℝ => (((3 / 4 : ℝ) : ℝ) : ℂ) + I * r / 2)
+    (by first | fun_prop | continuity | exact continuous_const.add ((continuous_const.mul Complex.continuous_ofReal).div_const 2))
+    (fun r => (show (1 / 4 : ℝ) ≤ 3 / 4 by norm_num).trans (re_quarter (3 / 4) r).symm.le)
+    (fun r => (re_quarter (3 / 4) r).le.trans (by norm_num)) (fun r => im_quarter_le (3 / 4) r) (Real.log (23 / Real.pi))
   refine h.congr (Filter.Eventually.of_forall fun r => ?_)
   have e : (((3 / 4 : ℝ) : ℝ) : ℂ) + I * r / 2 = 3 / 4 + I * r / 2 := by push_cast; ring
   simp only [e]

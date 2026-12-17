@@ -2732,6 +2732,7 @@ SIDEExplicitFormula.Schema.Field23.gammaBracket_chi23
 SIDEExplicitFormula.Schema.Field23.control_neg_disc
 SIDEExplicitFormula.Schema.Field23.bracket_sum_23
 SIDEExplicitFormula.Schema.Field23.integrable_paperFT_mul_digamma_re
+SIDEExplicitFormula.Schema.Field23.re_quarter
 SIDEExplicitFormula.Schema.Field23.im_quarter_le
 SIDEExplicitFormula.Schema.Field23.integrable_paperFT_gammaBracket
 SIDEExplicitFormula.Schema.Field23.integrable_paperFT_gammaBracket_chi23
