@@ -198,7 +198,7 @@ theorem psi_conv_eq {n : ℕ} (hn : n ≠ 0) : (psiCc ⍟ psiAc) n = LSeries.log
     exact Finset.sum_congr rfl (fun p _ => by rw [Complex.ofReal_mul])
   have e2 : ∑ p ∈ n.divisorsAntidiagonal, lc psiA p.1 * psiA p.2 = ∑ d ∈ n.divisors, lc psiA d * psiA (n / d) :=
     Nat.sum_divisorsAntidiagonal (fun a b => lc psiA a * psiA b)
-  rw [e, e2, lc_conv psiA psiA_one hn, Complex.ofReal_mul, Complex.natCast_log, Complex.ofReal_natCast, mul_comm]
+  rw [e, e2, lc_conv psiA psiA_one hn, Complex.ofReal_mul, Complex.natCast_log, mul_comm]
 
 theorem psiA_LSeriesSummable {s : ℂ} (hs : 1 < s.re) : LSeriesSummable psiAc s :=
   (psiA_hasSum hs).summable
