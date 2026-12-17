@@ -49,7 +49,7 @@ theorem chi23_neg_one : chi23 (-1) = -1 := by
   have hF : ringChar (ZMod 23) ≠ 2 := by
     rw [ZMod.ringChar_zmod_n]
     norm_num
-  rw [chi23_apply, quadraticChar_neg_one hF, ZMod.card, χ₄_nat_three_mod_four (by norm_num)]
+  rw [chi23_apply, quadraticChar_neg_one hF, ZMod.card, ZMod.χ₄_nat_three_mod_four (by norm_num)]
   norm_num
 
 /-- The character is not even. -/
@@ -210,13 +210,11 @@ theorem prime_sum_23 {k : ℝ → ℂ} (hk : classK k) : primeSum k + primeSum_c
   have hs1 : Summable (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n / Real.sqrt n : ℝ) : ℂ) * (2 * k (Real.log n))) :=
     (GRHWeil.summable_mul_log_of_bounded_support (g := k) hB
       (fun n => ((ArithmeticFunction.vonMangoldt n / Real.sqrt n : ℝ) : ℂ) * 2)).congr fun n => by
-        dsimp only
         ring
   have hs2 : Summable (fun n : ℕ => ((ArithmeticFunction.vonMangoldt n / Real.sqrt n : ℝ) : ℂ) *
       (chi23 (n : ZMod 23) * k (Real.log n) + conj (chi23 (n : ZMod 23)) * k (-Real.log n))) :=
     (GRHWeil.summable_mul_log_of_bounded_support (g := k) hB
       (fun n => ((ArithmeticFunction.vonMangoldt n / Real.sqrt n : ℝ) : ℂ) * (2 * chi23 (n : ZMod 23)))).congr fun n => by
-        dsimp only
         rw [chi23_conj, heven]
         ring
   unfold primeSum primeSum_chi primeTermQ
