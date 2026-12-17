@@ -2745,3 +2745,17 @@ SIDEExplicitFormula.Schema.Field23.field23_rhs_fam
 SIDEExplicitFormula.Schema.Field23.field23_minus_control
 SIDEExplicitFormula.Schema.Field23.field23_one_sign_fam
 SIDEExplicitFormula.Schema.Field23.field23_rhs_archTermQ
+SIDEExplicitFormula.Schema.Field23.psi_famBase_eq
+SIDEExplicitFormula.Schema.Field23.psiLam_differentiable
+SIDEExplicitFormula.Schema.Field23.psiFn_differentiable
+SIDEExplicitFormula.Schema.Field23.psi_Lambda0_one_sub
+SIDEExplicitFormula.Schema.Field23.psiLam_one_sub
+SIDEExplicitFormula.Schema.Field23.psiLam_eq_half_sub_Lambda
+SIDEExplicitFormula.Schema.Field23.psiFn_eq_half_sub_famZqFn
+SIDEExplicitFormula.Schema.Field23.psiA_term
+SIDEExplicitFormula.Schema.Field23.psiA_hasSum
+SIDEExplicitFormula.Schema.Field23.psiFn_LSeries
+SIDEExplicitFormula.Schema.Field23.psiLam_real
+SIDEExplicitFormula.Schema.Field23.psiLam_real_im
+SIDEExplicitFormula.Schema.Field23.psi_conj_of_real
+SIDEExplicitFormula.Schema.Field23.psiLam_conj
