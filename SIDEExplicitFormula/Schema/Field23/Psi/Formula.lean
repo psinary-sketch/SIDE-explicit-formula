@@ -36,7 +36,7 @@ namespace SIDEExplicitFormula
 namespace Schema
 namespace Field23
 
-open ZQFamily Zeta23 Zeta23.WeilEF
+open ZQFamily ZQ.MultLogDeriv Zeta23 Zeta23.WeilEF
 
 /-- **The split of the full-line integrand** on `Re s = c ≥ E`, `E` an edge, `k` even. -/
 theorem psiFline_split {E : ℝ} (hE : SignedEdge psiA E) {k : ℝ → ℂ}
