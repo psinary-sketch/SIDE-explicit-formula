@@ -2860,3 +2860,5 @@ SIDEExplicitFormula.Schema.Field23.integrable_psiFline
 SIDEExplicitFormula.Schema.Field23.psi_verticals_eq
 SIDEExplicitFormula.Schema.Field23.tendsto_interval_psiFline
 SIDEExplicitFormula.Schema.Field23.psi_full_line_identity
+SIDEExplicitFormula.Schema.Field23.psiFline_split
+SIDEExplicitFormula.Schema.Field23.psi_explicitFormula
