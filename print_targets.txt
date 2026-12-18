@@ -2835,3 +2835,7 @@ SIDEExplicitFormula.Schema.Field23.psi_ne_neg_nat_of_im
 SIDEExplicitFormula.Schema.Field23.psi_zero_of_im
 SIDEExplicitFormula.Schema.Field23.psi_orderNat_of_im
 SIDEExplicitFormula.Schema.Field23.psi_logDeriv_partial_fraction
+SIDEExplicitFormula.Schema.Field23.psiLandau_zero_mem
+SIDEExplicitFormula.Schema.Field23.psi_good_heights_at
+SIDEExplicitFormula.Schema.Field23.psi_good_heights
+SIDEExplicitFormula.Schema.Field23.psi_good_heights_psiLam
