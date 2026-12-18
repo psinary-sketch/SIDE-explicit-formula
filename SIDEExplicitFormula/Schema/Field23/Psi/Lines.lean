@@ -19,6 +19,7 @@ function. Nothing here rests on it. Nothing here locates a zero of any function,
 Hypothesis or its counterpart for any function.
 -/
 import SIDEExplicitFormula.Schema.Field23.Psi.Rectangle
+import SIDEExplicitFormula.Schema.Field23.Psi.LogDeriv
 import SIDEExplicitFormula.Schema.ZQ.EF.FamLines
 
 open Complex Topology Filter MeasureTheory
