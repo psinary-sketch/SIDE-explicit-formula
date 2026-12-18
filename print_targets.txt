@@ -2804,3 +2804,13 @@ SIDEExplicitFormula.Schema.Field23.psiA_abscissa
 SIDEExplicitFormula.Schema.Field23.psi_series
 SIDEExplicitFormula.Schema.Field23.psiFn_deriv
 SIDEExplicitFormula.Schema.Field23.psiFn_logDeriv_of_edge
+SIDEExplicitFormula.Schema.Field23.psi_cpow_ne_zero
+SIDEExplicitFormula.Schema.Field23.psi_cpow_mul_psiFn
+SIDEExplicitFormula.Schema.Field23.psiFn_FE
+SIDEExplicitFormula.Schema.Field23.psi_absTail_nonneg
+SIDEExplicitFormula.Schema.Field23.psiFn_right
+SIDEExplicitFormula.Schema.Field23.psiFn_left
+SIDEExplicitFormula.Schema.Field23.psiLam_bounded
+SIDEExplicitFormula.Schema.Field23.psiFn_strip_bound
+SIDEExplicitFormula.Schema.Field23.psiFn_growth
+SIDEExplicitFormula.Schema.Field23.psi_exists_growth
