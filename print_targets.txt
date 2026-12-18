@@ -2839,3 +2839,10 @@ SIDEExplicitFormula.Schema.Field23.psiLandau_zero_mem
 SIDEExplicitFormula.Schema.Field23.psi_good_heights_at
 SIDEExplicitFormula.Schema.Field23.psi_good_heights
 SIDEExplicitFormula.Schema.Field23.psi_good_heights_psiLam
+SIDEExplicitFormula.Schema.Field23.psiLam_ne_zero_of_psiFn
+SIDEExplicitFormula.Schema.Field23.psiLam_eventuallyEq_mul
+SIDEExplicitFormula.Schema.Field23.logDeriv_psiLam
+SIDEExplicitFormula.Schema.Field23.logDeriv_psiLam_one_sub
+SIDEExplicitFormula.Schema.Field23.psi_rectangle_identity
+SIDEExplicitFormula.Schema.Field23.psi_horizontals
+SIDEExplicitFormula.Schema.Field23.psi_contour
