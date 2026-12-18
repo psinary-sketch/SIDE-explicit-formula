@@ -2830,3 +2830,8 @@ SIDEExplicitFormula.Schema.Field23.psiFn_zero_finite
 SIDEExplicitFormula.Schema.Field23.psiHalf_count
 SIDEExplicitFormula.Schema.Field23.psiCount_holds
 SIDEExplicitFormula.Schema.Field23.psi_exists_count
+SIDEExplicitFormula.Schema.Field23.psiFn_logDeriv_partial_fraction
+SIDEExplicitFormula.Schema.Field23.psi_ne_neg_nat_of_im
+SIDEExplicitFormula.Schema.Field23.psi_zero_of_im
+SIDEExplicitFormula.Schema.Field23.psi_orderNat_of_im
+SIDEExplicitFormula.Schema.Field23.psi_logDeriv_partial_fraction
