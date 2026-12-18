@@ -315,7 +315,7 @@ theorem psiHalf_count (n : ℕ) (hE : SignedEdge psiA (3 / 2 + n)) :
         ≤ ∑ ρ ∈ hWfin.toFinset, (analyticOrderNatAt g (φ ρ) : ℝ) :=
           Finset.sum_le_sum (fun ρ hρ => hmult ρ (hWfin.mem_toFinset.mp hρ))
       _ = ∑ w ∈ hWfin.toFinset.image φ, (analyticOrderNatAt g w : ℝ) :=
-          (Finset.sum_image (fun a _ b _ h => hφinj h)).symm
+          (Finset.sum_image (f := fun w => (analyticOrderNatAt g w : ℝ)) (fun a _ b _ h => hφinj h)).symm
       _ ≤ _ := by
           push_cast
           apply Finset.sum_le_sum_of_subset_of_nonneg
