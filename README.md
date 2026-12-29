@@ -1,6 +1,32 @@
 # SIDE-explicit-formula
 
-**The criterion kernel of the PLACE TO STAND programme.** Over Mathlib and the vendored explicit formula for ζ it compiles the positivity criterion read from that formula: Weil positivity on the test class `classK` (`h2_sign`, `SIDEExplicitFormula/H2Sign.lean` :29) is equivalent to Mathlib's `RiemannHypothesis`, both directions (`h2_sign_iff_rh`, `SIDEExplicitFormula/Seam.lean` :101). Li's criterion is compiled as an equivalence with the same hypothesis, and so is the nonnegativity of the Bombieri–Lagarias arithmetic limits (`li_nonneg_iff_rh`, `arith_limit_nonneg_iff_rh`, `SIDEExplicitFormula/LiCriterionBridge.lean` :179, :191). For a primitive Dirichlet character χ ≠ 1 the explicit formula is proved (`EF_lit_chi_holds`, `SIDEExplicitFormula/Chi/Main.lean` :269) and the same criterion compiled for L(s, χ) (`h2_sign_chi_iff_grh_chi`, `SIDEExplicitFormula/Chi/CriterionConverse.lean` :270); one schema carries ζ and χ as its instances (`h2_sign_cfg_iff_target`, `SIDEExplicitFormula/Schema/Converse.lean` :265). The branch `zq-b730` carries the Epstein zeta function of x² + xy + 6y² as a further instance, with one zero located off the critical line in Lean (`zq_offline_zero`, tag `v0.38`).
+**The criterion kernel of the PLACE TO STAND programme.** Over Mathlib and the vendored explicit formula for ζ it compiles Weil's criterion as an equivalence with the Riemann Hypothesis, the same criterion at Dirichlet L-functions and in Li's form, and its detection at a control: an Epstein zeta function with a functional equation, no Euler product and a zero off the line.
+
+## What this kernel proves, and how to check it
+
+Each statement below is a theorem of this repository at tag `v0.63`. Each depends on the axioms `propext`, `Classical.choice` and `Quot.sound` and on no other; no file uses `native_decide`, and no print below lists `sorryAx`. To check one: build at the tag, open the file at the line, and run `#print axioms` on the name. `SIDEExplicitFormula/OnePageStatement.lean` gathers the statements in one file.
+
+**The test class.** `classK` (`H2Sign.lean` :24): the even, twice continuously differentiable, compactly supported functions k of the form k = h ⋆ h̃ for a twice continuously differentiable, compactly supported h. *Weil positivity* (`h2_sign`, :29) is the statement that for every k in the class, 0 ≤ P(k) − Σ(k) + A(k): the pole term, less the sum over prime powers, plus the archimedean term of the explicit formula.
+
+| Statement | Declaration | File and line |
+|---|---|---|
+| Weil positivity on the test class holds if and only if the Riemann Hypothesis does, the Hypothesis as Mathlib defines it (`RiemannHypothesis`). Both directions are proved, with no hypothesis. | `h2_sign_iff_rh` | `OnePageStatement.lean` :65 |
+| The same for L(s, χ), χ a primitive Dirichlet character other than the trivial one. | `h2_sign_chi_iff_grh_chi` | `OnePageStatement.lean` :69 |
+| Li's criterion: λₙ ≥ 0 for every n if and only if the Riemann Hypothesis. | `li_nonneg_iff_rh` | `OnePageStatement.lean` :78 |
+| **The control.** For the Epstein zeta function of x² + xy + 6y² (discriminant −23), which has a functional equation and no Euler product, positivity fails: there is a k in the test class, vanishing outside [−log 1024, log 1024], at which the same expression with the control's coefficients has negative real part. The proof uses the control's coefficients and no zero: k is the autocorrelation of an explicit cubic spline with integer data, each constant of the arithmetic side is bounded on a rational interval, and the sign is a comparison of rational numbers (`arith_num`, `Window/ArithJoin.lean` :188). | `controlFailureExists` | `Window/ArithNeg.lean` :31; stated at `ControlFailureExists.lean` :23 |
+| The control has a zero off the line Re s = 1/2 (after Davenport and Heilbronn, 1936). | `zq_offline_zero` | `OnePageStatement.lean` :111 |
+| Where the control differs from ζ, in two facts: its prime-side coefficient at 6, which is no prime power, is 2 log 6; and its coefficients are not all nonnegative (the one at 48 is negative), where ζ's are Λ(n) ≥ 0. | `cQ_six`, `cQ_not_nonneg` | `Schema/ZQ/Mechanism/CoeffSign.lean` :247, :291 |
+| At the class character ψ of the same field, whose L-function has an Euler product, the criterion is again an equivalence. | `psi_criterion` | `Schema/Field23/Psi/Criterion.lean` :42 |
+| From the Riemann Hypothesis and the same hypothesis for every Dirichlet L-function, positivity follows at ζ and at each family member. The two premises are named in the theorem's signature. | `positivity_of_premises` | `Composition.lean` :41 |
+
+**Where the Hypothesis rests.** The inequality W(k) ≥ 0 on the test class is the located statement: the one statement at which the Hypothesis rests. At ζ this kernel holds the equivalence with no premise and the inequality on the two named premises; and the same criterion, run at a function with a functional equation of the same kind and no Euler product, returns a compiled negative. Every equivalence above and every statement at the control holds with no premise.
+
+**How the inequality was located.** By exhaustive enumeration of the specification n² → θ → ξ, which determines ξ and is read as seven instructions, each with its own compiled condition on σ. That work is in the kernels SIDE-kernel and SIDE-lv-conservation, and *Weil positivity is equivalent to the Riemann Hypothesis* sets it beside the criterion.
+
+**Where the prints are kept.** The relay's bank `data/b855_rows_in_prints.txt` holds, for each row of each paper's Correspondence table, the axiom print at this tag. The papers are deposited at Zenodo; the monograph's record for all versions is 10.5281/zenodo.19675355.
+
+## Build and history
+
 
 The modules under `Zeta23/` are byte-identical copies of files in `anthropics/formal-math` (the `zeta23` formalization) at the
 pin recorded below, and those under `Vendored/Bulka/` of the second source tabled in the section amended at b566; each carries
