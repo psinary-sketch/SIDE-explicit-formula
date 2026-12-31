@@ -41,6 +41,16 @@
 # modules at a time (out/order.txt, out/chunks.txt, each chunk's attempts under out/part_one/, all of them joined in out/build_part_one.log),
 # so that no more than PART_SIZE modules are ready to lake at once; a chunk that the logger stops is run again one module at a time, each a
 # restart within the same cap. Part two and the restore on are as above.
+# From b870 ((R480)(4), [T](1)(i) to (vii)): a fifth input, save, "off" where it is absent. With the restore off and the save on, the build
+# runs from source as above, in its parts, under the same hold, the same cap and the same logger, and after a build that completed under
+# the hold the kernel's build directory is saved to the runner's cache under the key read once above, where that key is not yet held: the
+# look-up of the key and the save run where the restore is on or the save is on, the planted input off. With the restore on every step is
+# as before, whatever the save input reads. A run with the restore off and the save off neither restores nor saves, as before, and a run
+# a tag is cut on carries the restore off and the save off. The cache's record gains the save input's line. The print step takes a line
+# made of letters of any script, digits, the underscore, the prime and the dot, by a test in the Python the build step already calls,
+# which reads a letter by Unicode's own tables whatever the runner's locale, and refuses any other line as before; before it reads the
+# list it tests itself over fixed strings, three names of print_targets.txt to be taken and five lines to be refused, each verdict a line
+# of out/print_selftest.txt; where a line that is to be refused is taken, no name is written to the scratch file and the step says so.
 name: build-module
 
 on:
@@ -68,6 +78,14 @@ on:
           - "off"
           - "on"
         default: "off"
+      save:
+        description: "on: after a build that completed under the hold, save the kernel's own build directory to the runner's cache where its key is not yet held, with the restore off a run from source that saves; off, its value where absent"
+        required: false
+        type: choice
+        options:
+          - "off"
+          - "on"
+        default: "off"
 
 permissions:
   contents: read
@@ -83,6 +101,7 @@ jobs:
       TARGET: ${{ inputs.target }}
       RESTORE: ${{ inputs.restore }}
       PLANTED: ${{ inputs.planted || 'off' }}
+      SAVE: ${{ inputs.save || 'off' }}
       PLANTED_REF: push-b765-planted
     steps:
       - name: Checkout at the ref
@@ -102,6 +121,10 @@ jobs:
           case "$PLANTED" in
             on|off) ;;
             *) echo "planted refused: $PLANTED"; exit 2 ;;
+          esac
+          case "$SAVE" in
+            on|off) ;;
+            *) echo "save refused: $SAVE"; exit 2 ;;
           esac
           mkdir -p out
           git rev-parse HEAD > out/ref.txt
@@ -140,6 +163,7 @@ jobs:
           MATCHED: ${{ steps.restore.outputs.cache-matched-key }}
         run: |
           echo "restore input: $RESTORE" >> out/cache_kernel.txt
+          echo "save input: $SAVE" >> out/cache_kernel.txt
           echo "key: $KEY" >> out/cache_kernel.txt
           echo "restore hit: ${HIT:-none}" >> out/cache_kernel.txt
           echo "restored key: ${MATCHED:-none}" >> out/cache_kernel.txt
@@ -359,7 +383,7 @@ jobs:
 
       - name: Look up the kernel cache's key before the save
         id: probe
-        if: always() && inputs.restore == 'on' && inputs.planted != 'on' && steps.built.outputs.ok == 'true'
+        if: always() && (inputs.restore == 'on' || inputs.save == 'on') && inputs.planted != 'on' && steps.built.outputs.ok == 'true'
         uses: actions/cache/restore@v4
         with:
           path: .lake/build
@@ -368,7 +392,7 @@ jobs:
 
       - name: Save the kernel's own build to the runner's cache, where its key is not yet held
         id: save
-        if: always() && inputs.restore == 'on' && inputs.planted != 'on' && steps.built.outputs.ok == 'true' && steps.probe.outputs.cache-hit != 'true'
+        if: always() && (inputs.restore == 'on' || inputs.save == 'on') && inputs.planted != 'on' && steps.built.outputs.ok == 'true' && steps.probe.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -392,14 +416,38 @@ jobs:
           : > out/Axioms.lean
           for m in $TARGET; do echo "import $m" >> out/Axioms.lean; done
           cp print_targets.txt out/print_targets.txt
-          while IFS= read -r n || [ -n "$n" ]; do
-            n=$(printf '%s' "$n" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
-            [ -z "$n" ] && continue
-            case "$n" in
-              *[!A-Za-z0-9_.\']*) echo "print target refused: $n" >> out/axioms_refused.txt; continue ;;
-            esac
-            echo "#print axioms $n" >> out/Axioms.lean
-          done < print_targets.txt
+          python3 - > out/print_step_log.txt 2>&1 <<'PRINTS' || echo "the print step's test exited non-zero, see out/print_step_log.txt" >> out/axioms_refused.txt
+          import io
+          def taken(n):
+              return n != '' and all(c.isalpha() or c.isdigit() or c in "_'." for c in n)
+          TAKE = ('SIDEExplicitFormula.Schema.ZQ.zqPair_Λ_one_sub', 'SIDEExplicitFormula.Schema.ZQ.zqPair_Λ_eq_of_re', 'SIDEExplicitFormula.Schema.DetectorDrops.γ0')
+          REFUSE = ('Planted.a b', 'Planted.a"b', 'Planted.a#b', 'Planted.a[b]', 'Planted.a;b')
+          st = io.open('out/print_selftest.txt', 'w', encoding='utf-8', newline='\n')
+          wrong = 0
+          for n in TAKE:
+              st.write('to be taken %s: %s\n' % (n, 'TAKEN, AS WANTED' if taken(n) else 'REFUSED, NOT AS WANTED'))
+          for n in REFUSE:
+              wrong += taken(n)
+              st.write('to be refused %r: %s\n' % (n, 'TAKEN, NOT AS WANTED' if taken(n) else 'REFUSED, AS WANTED'))
+          lines = io.open('print_targets.txt', encoding='utf-8', errors='replace').read().replace('\r', '').split('\n')
+          names, refused = [], []
+          for n in lines:
+              n = n.strip()
+              if not n:
+                  continue
+              (names if taken(n) else refused).append(n)
+          with io.open('out/axioms_refused.txt', 'a', encoding='utf-8', newline='\n') as fh:
+              for n in refused:
+                  fh.write('print target refused: %s\n' % n)
+          if wrong:
+              st.write('NO NAME WRITTEN: a line that is to be refused was taken by the test, so no name of the list is written to out/Axioms.lean\n')
+          else:
+              with io.open('out/Axioms.lean', 'a', encoding='utf-8', newline='\n') as fh:
+                  for n in names:
+                      fh.write('#print axioms %s\n' % n)
+          st.write('THE LIST: names taken %d ; refused %d ; written %d\n' % (len(names), len(refused), 0 if wrong else len(names)))
+          st.close()
+          PRINTS
           if [ "$(cat out/build_exit.txt)" = "0" ] && awk '/^COMPLETED UNDER THE HOLD /{c=NR} /^STOP /{s=NR} END{exit !(c>0 && s<c)}' out/mem.log; then
             lake env lean out/Axioms.lean > out/axioms.txt 2>&1 || true
           else
