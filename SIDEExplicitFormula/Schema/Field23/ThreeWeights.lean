@@ -70,19 +70,19 @@ theorem three_side_joined {k : ℝ → ℂ} (hk : B321.classK k) :
 
 theorem quad23_two : quadraticChar (ZMod 23) ((2 : ℕ) : ZMod 23) = 1 := by
   rw [show ((2 : ℕ) : ZMod 23) = (5 : ZMod 23) ^ 2 by first | decide | rfl]
-  exact quadraticChar_sq_one (by decide)
+  exact quadraticChar_sq_one (show (5 : ZMod 23) ≠ 0 by first | decide | norm_num)
 
 theorem quad23_three : quadraticChar (ZMod 23) ((3 : ℕ) : ZMod 23) = 1 := by
   rw [show ((3 : ℕ) : ZMod 23) = (7 : ZMod 23) ^ 2 by first | decide | rfl]
-  exact quadraticChar_sq_one (by decide)
+  exact quadraticChar_sq_one (show (7 : ZMod 23) ≠ 0 by first | decide | norm_num)
 
 theorem quad23_four : quadraticChar (ZMod 23) ((4 : ℕ) : ZMod 23) = 1 := by
   rw [show ((4 : ℕ) : ZMod 23) = (2 : ZMod 23) ^ 2 by first | decide | rfl]
-  exact quadraticChar_sq_one (by decide)
+  exact quadraticChar_sq_one (show (2 : ZMod 23) ≠ 0 by first | decide | norm_num)
 
 theorem quad23_eight : quadraticChar (ZMod 23) ((8 : ℕ) : ZMod 23) = 1 := by
   rw [show ((8 : ℕ) : ZMod 23) = (10 : ZMod 23) ^ 2 by first | decide | rfl]
-  exact quadraticChar_sq_one (by decide)
+  exact quadraticChar_sq_one (show (10 : ZMod 23) ≠ 0 by first | decide | norm_num)
 
 theorem vonMangoldt_four : ArithmeticFunction.vonMangoldt 4 = Real.log 2 := by
   rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ArithmeticFunction.vonMangoldt_apply_pow (by norm_num),
@@ -187,7 +187,7 @@ theorem threeWeight_cancels_two : lc psiA 2 < 0 ∧ threeWeight 2 = 0 :=
 /-- **[T](6)(v), A CONTROL: ONE PROBE AND TWO VERDICTS AT 6**: `lc` at the control's own sequence `rQ/2` returns the compiled `cQ`
 (`cQ_eq_lc`), which is `2 log 6` at 6, where the weight of the three is `0`; this is [T](3)(iv) at 6. -/
 theorem threeWeight_six_probe :
-    lc (fun k => (ZQ.rQ k : ℝ) / 2) 6 = 2 * Real.log 6 ∧ threeWeight 6 = 0 := by
+    lc (fun k => (Schema.rQ k : ℝ) / 2) 6 = 2 * Real.log 6 ∧ threeWeight 6 = 0 := by
   refine ⟨?_, threeWeight_six⟩
   rw [← ZQ.MultLogDeriv.cQ_eq_lc 6]
   exact ZQ.cQ_six
