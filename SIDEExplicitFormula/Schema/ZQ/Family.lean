@@ -14,10 +14,10 @@ with the form a parameter, by the answers of relay data/b791_family_plan.txt to 
     fields of `WideConfig`, Schema/Wide/Config.lean :28-:38, with its two numbers `−1/2`, `3/2` replaced by `1 − edge`, `edge`); the
     logarithmic derivative's series is asked on some right half-plane `σ₁ ≤ Re s`, its abscissa a witness of the form.
   THREE (the theta inversion by the shape of the form): nothing here; it is the build's, by tier.
-`FamilyStatement` quantifies over every positive definite binary form. It is PROVED AT NO FORM BUT THE CONTROL: `familyBody_control`
+`FamilyStatement` quantifies over every positive definite binary form. THIS FILE PROVES ITS BODY AT THE CONTROL: `familyBody_control`
 proves its body at `(1, 1, 6)` from the theorems at the tag v0.49 (zq_continuation, zq_zeros, zq_count_holds, zq_premises'
-logarithmic derivative, zq_explicitFormula), each transported along `famR control = rQ`. No sentence here says the count and the explicit
-formula hold for every zeta function of a positive definite binary form. Nothing here locates a zero or proves RH or GRH.
+logarithmic derivative, zq_explicitFormula), each transported along `famR control = rQ`. SINCE THE TAG v0.60 THE STATEMENT IS A THEOREM,
+`familyStatement_holds` (Schema/ZQ/EF/FamStatement.lean :43), at every form. Nothing here locates a zero or proves RH or GRH.
 -/
 import SIDEExplicitFormula.Schema.ZQ.EF.Main
 
@@ -147,8 +147,8 @@ def FamilyBody (Q : BinForm) : Prop :=
       (∃ σ₁ : ℝ, ∀ s : ℂ, σ₁ ≤ s.re → LSeries (fun n => (c n : ℂ)) s = -(deriv zq s / zq s)) ∧
       FamExplicitFormula Q Z c)
 
-/-- **THE FAMILY'S STATEMENT** (W-ORD-ZQ-FAMILY), a definition: its body at every positive definite binary form. Stated, not proved;
-proved at no form here but the control (`familyBody_control`). -/
+/-- **THE FAMILY'S STATEMENT** (W-ORD-ZQ-FAMILY), a definition: its body at every positive definite binary form. Stated here; proved in
+this file at the control (`familyBody_control`) and at every form in Schema/ZQ/EF/FamStatement.lean :43 (`familyStatement_holds`). -/
 def FamilyStatement : Prop := ∀ Q : BinForm, FamilyBody Q
 
 /-! ### The control: the family's objects at `(1, 1, 6)` are the control's -/
