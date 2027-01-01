@@ -2950,3 +2950,6 @@ SIDEExplicitFormula.Schema.Field23.c23_off_primePow
 SIDEExplicitFormula.Schema.Field23.control_weight_iff_mul
 SIDEExplicitFormula.Schema.Field23.control_weight_six
 SIDEExplicitFormula.Schema.Field23.prime_term_alone
+SIDEExplicitFormula.Schema.ZQ.OffZero.half_lt_x0
+SIDEExplicitFormula.Schema.ZQ.OffZero.zq_zero_right_of_line_located
+SIDEExplicitFormula.Schema.ZQ.OffZero.zq_zero_right_of_line
