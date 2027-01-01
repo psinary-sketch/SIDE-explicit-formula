@@ -2997,3 +2997,9 @@ SIDEExplicitFormula.Schema.Drops.quarter_mem
 SIDEExplicitFormula.Schema.Drops.noOneLeWitness
 SIDEExplicitFormula.Schema.Drops.noOneLeWitness_not_one_le_mult
 SIDEExplicitFormula.Schema.Drops.drop_one_le_mult_witness
+SIDEExplicitFormula.Schema.Drops.classK_noK1
+SIDEExplicitFormula.Schema.Drops.classK_sub_noK1
+SIDEExplicitFormula.Schema.Drops.WeilConfigAllTests
+SIDEExplicitFormula.Schema.Drops.WeilConfigAllTests.toWeilConfig
+SIDEExplicitFormula.Schema.Drops.drop_K1_holds_allTests
+SIDEExplicitFormula.Schema.Drops.allTests_classK_iff_online
