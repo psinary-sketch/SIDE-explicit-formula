@@ -2946,3 +2946,7 @@ SIDEExplicitFormula.Schema.Field23.lc_fieldA_two
 SIDEExplicitFormula.Schema.Field23.lc_fieldA_three
 SIDEExplicitFormula.Schema.Field23.lc_fieldA_six
 SIDEExplicitFormula.Schema.Field23.plane_control_weights
+SIDEExplicitFormula.Schema.Field23.c23_off_primePow
+SIDEExplicitFormula.Schema.Field23.control_weight_iff_mul
+SIDEExplicitFormula.Schema.Field23.control_weight_six
+SIDEExplicitFormula.Schema.Field23.prime_term_alone
