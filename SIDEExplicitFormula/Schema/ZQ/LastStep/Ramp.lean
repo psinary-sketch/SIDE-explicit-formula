@@ -90,7 +90,7 @@ theorem rampQ_eq_partial {y : ℝ} {N : ℕ} (hN : ⌊y⌋₊ + 1 ≤ N) :
     ∑ n ∈ Finset.range N, cQ n * max (y / n - 1) 0 = rampQ y := by
   unfold rampQ
   symm
-  apply Finset.sum_subset (Finset.range_subset.mpr hN)
+  apply Finset.sum_subset (Finset.range_mono hN)
   intro n _ hn'
   rw [Finset.mem_range, not_lt] at hn'
   have hlt : y < ⌊y⌋₊ + 1 := Nat.lt_floor_add_one y
@@ -134,7 +134,7 @@ theorem ramp_term_le {y : ℝ} (hy : 1 ≤ y) {n : ℕ} (hn : n ∈ Finset.range
     have hm : max (y / n - 1) 0 ≤ y / n := max_le (by linarith) (div_nonneg (by linarith) hn0.le)
     have hr : (n : ℝ) ^ (3 / 2 : ℝ) = n * Real.sqrt n := by
       rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hn0, Real.rpow_one, Real.sqrt_eq_rpow]
-    rw [abs_mul, abs_of_nonneg (le_max_right _ _)]
+    rw [abs_mul, abs_of_nonneg (le_max_right (y / n - 1) 0)]
     unfold uQ
     rw [hr]
     have e : y / n * (n * Real.sqrt n) = y * Real.sqrt n := by

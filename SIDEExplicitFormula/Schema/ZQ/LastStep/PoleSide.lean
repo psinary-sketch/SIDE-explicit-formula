@@ -94,7 +94,8 @@ theorem zqPosZeros_iso : ∀ z : ℂ, 0 < z.re → ∀ᶠ w in 𝓝[≠] z, w �
   exact fun h => hw (negAE_eq_zero_iff.mpr h.2)
 
 /-- A real point of the set lies in `(0, 1)`. -/
-theorem zqPosZeros_real_lt_one {x : ℝ} (h : (x : ℂ) ∈ zqPosZeros) : 0 < x ∧ x < 1 := by
+theorem zqPosZeros_real_lt_one : ∀ x : ℝ, (x : ℂ) ∈ zqPosZeros → 0 < x ∧ x < 1 := by
+  intro x h
   obtain ⟨h0, h1, hz⟩ := mem_zqPosZeros_iff.mp h
   rw [Complex.ofReal_re] at h0
   refine ⟨h0, ?_⟩
@@ -117,7 +118,7 @@ theorem PhiQ_pole : ∀ ρ ∈ zqPosZeros, ∃ c : ℂ, c ≠ 0 ∧ (ρ.im = 0 �
   refine ⟨(m : ℂ) * (-1 / (ρ * (ρ - 1))), mul_ne_zero (Nat.cast_ne_zero.mpr hm) (div_ne_zero (neg_ne_zero.mpr one_ne_zero) hq),
     fun him => ?_, h, hh, hev⟩
   have hρx : ρ = ((ρ.re : ℝ) : ℂ) := Complex.ext (by simp) (by simp [him])
-  have hx := zqPosZeros_real_lt_one (x := ρ.re) (by rw [← hρx]; exact hρ)
+  have hx := zqPosZeros_real_lt_one ρ.re (by rw [← hρx]; exact hρ)
   have hneg : ρ.re * (ρ.re - 1) < 0 := mul_neg_of_pos_of_neg hx.1 (by linarith [hx.2])
   have hpos : 0 < (m : ℝ) * (-1 / (ρ.re * (ρ.re - 1))) :=
     mul_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hm)) (div_pos_of_neg_of_neg (by norm_num) hneg)
