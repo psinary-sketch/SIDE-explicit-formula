@@ -3053,3 +3053,10 @@ SIDEExplicitFormula.Schema.ZQ.LastStep.gRampQ_measurable
 SIDEExplicitFormula.Schema.ZQ.LastStep.ramp_term_le
 SIDEExplicitFormula.Schema.ZQ.LastStep.rampQ_abs_le
 SIDEExplicitFormula.Schema.ZQ.LastStep.gRampQ_growth
+SIDEExplicitFormula.Schema.ZQ.LastStep.termExp
+SIDEExplicitFormula.Schema.ZQ.LastStep.term_eq_indicator
+SIDEExplicitFormula.Schema.ZQ.LastStep.termExp_integrableOn
+SIDEExplicitFormula.Schema.ZQ.LastStep.termTransform_integrable
+SIDEExplicitFormula.Schema.ZQ.LastStep.termTransform
+SIDEExplicitFormula.Schema.ZQ.LastStep.termTransform_real
+SIDEExplicitFormula.Schema.ZQ.LastStep.termTransform_one_two
