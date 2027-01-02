@@ -3008,3 +3008,16 @@ SIDEExplicitFormula.Schema.ZQ.LastStep.WindowBound
 SIDEExplicitFormula.Schema.ZQ.LastStep.ArchiveLastStep
 SIDEExplicitFormula.Schema.ZQ.LastStep.lastStepConditions_zero
 SIDEExplicitFormula.Schema.ZQ.LastStep.windowBound_mono
+SIDEExplicitFormula.Schema.ZQ.LastStep.poleNum
+SIDEExplicitFormula.Schema.ZQ.LastStep.polePhi
+SIDEExplicitFormula.Schema.ZQ.LastStep.entire_not_eventually_zero
+SIDEExplicitFormula.Schema.ZQ.LastStep.entire_zeros_isolated
+SIDEExplicitFormula.Schema.ZQ.LastStep.nonzero_isOpen
+SIDEExplicitFormula.Schema.ZQ.LastStep.poleNum_differentiableOn
+SIDEExplicitFormula.Schema.ZQ.LastStep.poleNum_one
+SIDEExplicitFormula.Schema.ZQ.LastStep.dslope_differentiableOn
+SIDEExplicitFormula.Schema.ZQ.LastStep.polePhi_eq
+SIDEExplicitFormula.Schema.ZQ.LastStep.polePhi_analyticAt
+SIDEExplicitFormula.Schema.ZQ.LastStep.pole_algebra
+SIDEExplicitFormula.Schema.ZQ.LastStep.polePhi_pole
+SIDEExplicitFormula.Schema.ZQ.LastStep.entire_pole_shape
