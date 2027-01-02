@@ -3060,3 +3060,13 @@ SIDEExplicitFormula.Schema.ZQ.LastStep.termTransform_integrable
 SIDEExplicitFormula.Schema.ZQ.LastStep.termTransform
 SIDEExplicitFormula.Schema.ZQ.LastStep.termTransform_real
 SIDEExplicitFormula.Schema.ZQ.LastStep.termTransform_one_two
+SIDEExplicitFormula.Schema.ZQ.LastStep.rampTerm
+SIDEExplicitFormula.Schema.ZQ.LastStep.rampTerm_zero
+SIDEExplicitFormula.Schema.ZQ.LastStep.rampTerm_integrable
+SIDEExplicitFormula.Schema.ZQ.LastStep.rampTerm_integral
+SIDEExplicitFormula.Schema.ZQ.LastStep.rampTerm_norm
+SIDEExplicitFormula.Schema.ZQ.LastStep.rampTerm_integral_norm
+SIDEExplicitFormula.Schema.ZQ.LastStep.rampTerm_tsum
+SIDEExplicitFormula.Schema.ZQ.LastStep.rampQ_exp_measurable
+SIDEExplicitFormula.Schema.ZQ.LastStep.rampTransform_integrable
+SIDEExplicitFormula.Schema.ZQ.LastStep.rampTransform
