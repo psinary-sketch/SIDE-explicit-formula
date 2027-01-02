@@ -3081,3 +3081,5 @@ SIDEExplicitFormula.Schema.ZQ.LastStep.gRampQ_integrand
 SIDEExplicitFormula.Schema.ZQ.LastStep.mainPart
 SIDEExplicitFormula.Schema.ZQ.LastStep.mainPart_three
 SIDEExplicitFormula.Schema.ZQ.LastStep.zq_laplace
+SIDEExplicitFormula.Schema.ZQ.LastStep.zq_lastStepConditions
+SIDEExplicitFormula.Schema.ZQ.LastStep.zq_not_windowBound
