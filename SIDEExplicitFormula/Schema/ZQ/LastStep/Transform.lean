@@ -77,7 +77,6 @@ theorem mainLog_tendsto {w : ℂ} (hw : 1 < w.re) :
         rw [norm_div, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hu, norm_one, norm_pow]
       _ ≤ Real.exp u / ‖w‖ + Real.exp u / ‖w‖ ^ 2 := by
         gcongr
-        exact le_trans (by simp) h1
       _ = C * Real.exp u := by ring
   calc ‖(u : ℂ) / w + 1 / w ^ 2‖ * Real.exp (-w.re * u) ≤ C * Real.exp u * Real.exp (-w.re * u) :=
         mul_le_mul_of_nonneg_right hnorm (Real.exp_pos _).le
@@ -124,7 +123,6 @@ theorem negAE_logDeriv {s : ℂ} (hs : 3 / 2 ≤ s.re) :
     ((hasDerivAt_id' s).sub_const 1).mul hd.hasDerivAt
   rw [hev.deriv_eq, hD.deriv, negAE_eq hs1]
   field_simp
-  ring
 
 /-- The integrand of the third condition, split into the smoothed sum and the two main terms. -/
 theorem gRampQ_integrand (s : ℂ) (u : ℝ) :
