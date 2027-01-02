@@ -104,13 +104,14 @@ theorem termTransform {n : ℕ} (hn : 1 ≤ n) {s : ℂ} (hs : 1 < s.re) :
   unfold termExp
   rw [integral_sub ((integrableOn_exp_mul_complex_Ioi h1 _).div_const _) (integrableOn_exp_mul_complex_Ioi h2 _),
     integral_div, integral_exp_mul_complex_Ioi h1, integral_exp_mul_complex_Ioi h2]
+  have hL : ((Real.log n : ℝ) : ℂ) = Complex.log n := by
+    rw [Complex.ofReal_log hn0.le, Complex.ofReal_natCast]
   have hE : Complex.exp ((1 - s) * (Real.log n : ℝ)) = n * (n : ℂ) ^ (-s) := by
-    rw [Complex.cpow_def_of_ne_zero hn0', sub_mul, one_mul, sub_eq_add_neg, Complex.exp_add, ← Complex.ofReal_log hn0.le,
-      Complex.ofReal_natCast, Complex.exp_log hn0', Complex.ofReal_log hn0.le, Complex.ofReal_natCast]
-    ring_nf
+    rw [hL, Complex.cpow_def_of_ne_zero hn0', sub_mul, one_mul, Complex.exp_sub, Complex.exp_log hn0', mul_neg, Complex.exp_neg,
+      mul_comm (Complex.log (n : ℂ)) s]
+    try ring
   have hF : Complex.exp (-s * (Real.log n : ℝ)) = (n : ℂ) ^ (-s) := by
-    rw [Complex.cpow_def_of_ne_zero hn0', ← Complex.ofReal_log hn0.le, Complex.ofReal_natCast]
-    ring_nf
+    rw [hL, Complex.cpow_def_of_ne_zero hn0', mul_comm (-s)]
   rw [hE, hF]
   field_simp
   ring
@@ -124,11 +125,11 @@ theorem termTransform_real {n : ℕ} (hn : 1 ≤ n) {σ : ℝ} (hσ : 1 < σ) :
     funext u
     push_cast
     rfl
-  rw [hf, integral_ofReal] at hc
+  rw [hf, integral_complex_ofReal] at hc
   have hr : ((n : ℂ) ^ (-(σ : ℂ)) / ((σ : ℂ) * ((σ : ℂ) - 1))) = (((n : ℝ) ^ (-σ) / (σ * (σ - 1)) : ℝ) : ℂ) := by
     rw [Complex.ofReal_div, Complex.ofReal_cpow (Nat.cast_nonneg n)]
     push_cast
-    rfl
+    try ring
   rw [hr] at hc
   exact_mod_cast hc
 
