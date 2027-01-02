@@ -3003,3 +3003,8 @@ SIDEExplicitFormula.Schema.Drops.WeilConfigAllTests
 SIDEExplicitFormula.Schema.Drops.WeilConfigAllTests.toWeilConfig
 SIDEExplicitFormula.Schema.Drops.drop_K1_holds_allTests
 SIDEExplicitFormula.Schema.Drops.allTests_classK_iff_online
+SIDEExplicitFormula.Schema.ZQ.LastStep.LastStepConditions
+SIDEExplicitFormula.Schema.ZQ.LastStep.WindowBound
+SIDEExplicitFormula.Schema.ZQ.LastStep.ArchiveLastStep
+SIDEExplicitFormula.Schema.ZQ.LastStep.lastStepConditions_zero
+SIDEExplicitFormula.Schema.ZQ.LastStep.windowBound_mono
