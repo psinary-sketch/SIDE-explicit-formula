@@ -59,7 +59,7 @@ theorem rampTerm_norm (s : ℂ) (n : ℕ) (u : ℝ) :
     ‖rampTerm s n u‖ = |cQ n| * (max (Real.exp u / n - 1) 0 * Real.exp (-s.re * u)) := by
   unfold rampTerm
   rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Complex.norm_exp, Real.norm_eq_abs, Real.norm_eq_abs,
-    abs_of_nonneg (le_max_right _ _)]
+    abs_of_nonneg (le_max_right (Real.exp u / n - 1) 0)]
   simp
 
 theorem rampTerm_integral_norm {s : ℂ} (hs : 1 < s.re) (n : ℕ) :
